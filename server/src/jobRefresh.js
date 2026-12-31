@@ -165,9 +165,15 @@ function freshDeadline() {
 }
 
 async function reopenExpiredJobs(needed) {
+  // Only sample accounts. A real client's closed job is waiting for them to
+  // choose a provider, so it must never be reopened.
+  const sampleOwners = await User.find({
+    email: /@example\.com$/,
+  }).distinct('_id');
   const expired = await Job.find({
     status: 'closed',
     winning_bid_id: null,
+    owner_id: { $in: sampleOwners },
   }).limit(needed).lean();
 
   if (!expired.length) return 0;
@@ -202,7 +208,7 @@ async function reopenExpiredJobs(needed) {
   return expired.length;
 }
 
-async function createFreshJobs(needed) {
+async function createFreshJobs(needed, { ownerId, closed = false } = {}) {
   const buyers = await User.find({ roles: 'buyer' }).select('_id').lean();
   const sellers = await User.find({ roles: 'seller' }).select('_id').lean();
 
@@ -216,8 +222,7 @@ async function createFreshJobs(needed) {
     const templates = CATEGORY_TEMPLATES[category] || [];
     const template = randomFrom(templates);
     const budget = randomInt(template.budgetRange[0], template.budgetRange[1]);
-    const deadline = freshDeadline();
-    const owner = randomFrom(buyers);
+    const deadline = closed ? new Date(now - 60 * 60 * 1000) : freshDeadline();
 
     jobDocs.push({
       title: template.title,
@@ -225,10 +230,10 @@ async function createFreshJobs(needed) {
       category,
       intake_details: sampleIntakeDetails(category),
       budget,
-      owner_id: owner._id,
+      owner_id: ownerId || randomFrom(buyers)._id,
       deadline,
       sealed_until: deadline,
-      status: 'open',
+      status: closed ? 'closed' : 'open',
       workflow_stage: 'bidding',
       bids_count: 0,
       escrow_released: false,
@@ -270,6 +275,31 @@ async function createFreshJobs(needed) {
   return inserted.length;
 }
 
+// Keeps the demo client's dashboard useful: two jobs still taking bids and one
+// closed job with bids to compare. Does nothing when those already exist.
+export async function ensureDemoJobs() {
+  try {
+    const client = await User.findOne({ email: 'demo.buyer@brafom.gh' }).select('_id').lean();
+    if (!client) return;
+
+    const now = new Date();
+    const [open, waiting] = await Promise.all([
+      Job.countDocuments({ owner_id: client._id, status: 'open', sealed_until: { $gt: now } }),
+      Job.countDocuments({
+        owner_id: client._id,
+        winning_bid_id: null,
+        bids_count: { $gt: 0 },
+        $or: [{ status: 'closed' }, { status: 'open', sealed_until: { $lte: now } }],
+      }),
+    ]);
+
+    if (open < 2) await createFreshJobs(2 - open, { ownerId: client._id });
+    if (waiting < 1) await createFreshJobs(1, { ownerId: client._id, closed: true });
+  } catch (err) {
+    console.error('[jobRefresh] Error creating demo jobs:', err.message);
+  }
+}
+
 export async function refreshOpenJobs() {
   try {
     const openCount = await Job.countDocuments({
@@ -298,6 +328,6 @@ export async function refreshOpenJobs() {
 
 export function startJobRefreshSchedule(intervalHours = 6) {
   const ms = intervalHours * 60 * 60 * 1000;
-  setInterval(refreshOpenJobs, ms);
+  setInterval(() => ensureDemoJobs().then(refreshOpenJobs), ms);
   console.log(`[jobRefresh] Scheduled every ${intervalHours}h.`);
 }

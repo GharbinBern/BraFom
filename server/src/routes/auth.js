@@ -234,7 +234,7 @@ router.get('/users/:userId', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid user id' });
     }
 
-    const user = await User.findById(req.params.userId).select('-password');
+    const user = await User.findById(req.params.userId).select('-password -email -phone');
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -276,38 +276,30 @@ router.get('/users/:userId', async (req, res, next) => {
       count: reviews.filter((r) => r.rating === star).length,
     }));
 
-    const completionRateDerived = user.total_jobs_completed > 0
-      ? Math.min(100, Math.round((completedJobs.length / Math.max(user.total_jobs_completed, 1)) * 100 + 80))
-      : 97;
-
     const providerProfilePayload = {
       headline: providerProfile?.headline || '',
       city: providerProfile?.city || 'Accra',
       country: providerProfile?.country || 'Ghana',
       is_online: providerProfile?.is_online ?? !!user.roles?.includes('seller'),
       verification: {
-        national_id_verified: providerProfile?.verification?.national_id_verified ?? !!user.verified,
-        phone_verified: providerProfile?.verification?.phone_verified ?? !!user.verified,
-        background_check_cleared: providerProfile?.verification?.background_check_cleared ?? !!user.verified,
-        skill_assessment_passed: providerProfile?.verification?.skill_assessment_passed ?? !!user.verified,
-        callback_guarantee_active: providerProfile?.verification?.callback_guarantee_active ?? !!user.roles?.includes('seller'),
+        national_id_verified: providerProfile?.verification?.national_id_verified ?? false,
+        phone_verified: providerProfile?.verification?.phone_verified ?? false,
+        background_check_cleared: providerProfile?.verification?.background_check_cleared ?? false,
+        skill_assessment_passed: providerProfile?.verification?.skill_assessment_passed ?? false,
+        callback_guarantee_active: providerProfile?.verification?.callback_guarantee_active ?? false,
         electrical_badge: providerProfile?.verification?.electrical_badge ?? false,
       },
       reliability: {
-        avg_response_minutes: providerProfile?.reliability?.avg_response_minutes ?? 35,
-        bid_acceptance_rate: providerProfile?.reliability?.bid_acceptance_rate ?? (user.response_rate || 68),
-        job_completion_rate: providerProfile?.reliability?.job_completion_rate ?? completionRateDerived,
-        on_time_arrival_rate: providerProfile?.reliability?.on_time_arrival_rate ?? 92,
-        repeat_clients: providerProfile?.reliability?.repeat_clients ?? Math.max(0, Math.floor((user.total_jobs_completed || 0) * 0.35)),
-        disputes_filed: providerProfile?.reliability?.disputes_filed ?? 0,
+        avg_response_minutes: providerProfile?.reliability?.avg_response_minutes ?? null,
+        bid_acceptance_rate: providerProfile?.reliability?.bid_acceptance_rate ?? null,
+        job_completion_rate: providerProfile?.reliability?.job_completion_rate ?? null,
+        on_time_arrival_rate: providerProfile?.reliability?.on_time_arrival_rate ?? null,
+        repeat_clients: providerProfile?.reliability?.repeat_clients ?? null,
+        disputes_filed: providerProfile?.reliability?.disputes_filed ?? null,
       },
       skills: providerProfile?.skills?.length ? providerProfile.skills : (user?.seller_profile?.skills || []),
       categories_served: categoriesServed,
-      weekly_availability: providerProfile?.weekly_availability?.length ? providerProfile.weekly_availability : [
-        ['available', 'available', 'available', 'available', 'available', 'partial', 'off'],
-        ['available', 'available', 'available', 'available', 'partial', 'partial', 'off'],
-        ['available', 'available', 'available', 'available', 'available', 'off', 'off'],
-      ],
+      weekly_availability: providerProfile?.weekly_availability?.length ? providerProfile.weekly_availability : [],
     };
 
     res.json({

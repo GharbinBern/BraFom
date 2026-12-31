@@ -71,6 +71,8 @@ const bidSchema = new mongoose.Schema({
 
 // Index for common queries
 bidSchema.index({ job_id: 1, status: 1 });
+// One bid per provider per job, enforced by the database.
+bidSchema.index({ job_id: 1, seller_id: 1 }, { unique: true });
 bidSchema.index({ seller_id: 1 });
 bidSchema.index({ job_id: 1, amount: 1 }); // For sorting bids by amount
 

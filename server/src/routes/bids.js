@@ -2,6 +2,8 @@ import express from 'express';
 import { body, validationResult } from 'express-validator';
 import Bid from '../models/Bid.js';
 import Job from '../models/Job.js';
+import User from '../models/User.js';
+import { biddingIsOpen } from '../auction.js';
 import { authMiddleware } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -12,13 +14,15 @@ const PROPOSAL_DETAIL_HINT_BY_CATEGORY = {
   Cleaning: 'Checklist scope and cleaning method',
   Delivery: 'Vehicle/load handling and routing plan',
   'Design & Print': 'Design process and print prep plan',
+  Catering: 'Menu, serving staff and food safety plan',
+  'IT & Tech Support': 'Technical approach and handover plan',
 };
 
 // Submit a bid (auth required)
 router.post('/', authMiddleware, [
   body('job_id').notEmpty(),
-  body('amount').isNumeric({ min: 50 }),
-  body('proposal.timeline_days').isNumeric({ min: 1 }),
+  body('amount').isFloat({ min: 50 }),
+  body('proposal.timeline_days').isInt({ min: 1 }),
   body('proposal.supervision_plan').isString().notEmpty(),
   body('proposal.milestone_plan').isString().notEmpty(),
   body('proposal.category_detail').isString().notEmpty(),
@@ -29,7 +33,8 @@ router.post('/', authMiddleware, [
   }
 
   try {
-    const { job_id, amount, note, proposal } = req.body;
+    const { job_id, note, proposal } = req.body;
+    const amount = Number(req.body.amount);
 
     // Check job exists
     const job = await Job.findById(job_id);
@@ -37,9 +42,14 @@ router.post('/', authMiddleware, [
       return res.status(404).json({ error: 'Job not found' });
     }
 
-    // Check job is open
-    if (job.status !== 'open') {
-      return res.status(400).json({ error: 'Job is closed' });
+    // Check bidding is still open, by the server's clock
+    if (!biddingIsOpen(job)) {
+      return res.status(400).json({ error: 'Bidding has closed for this job' });
+    }
+
+    const bidder = await User.findById(req.userId).select('roles');
+    if (!bidder?.roles?.includes('seller')) {
+      return res.status(403).json({ error: 'Only provider accounts can place bids' });
     }
 
     // Check amount is below budget
@@ -78,10 +88,27 @@ router.post('/', authMiddleware, [
       sealed: true,
     });
 
-    await bid.save();
+    await bid.validate();
 
-    // Update job bid count
-    await Job.findByIdAndUpdate(job_id, { $inc: { bids_count: 1 } });
+    // Count the bid only if bidding is still open at this moment, so a bid
+    // that arrives while the job is closing is refused.
+    const counted = await Job.updateOne(
+      { _id: job._id, status: 'open', sealed_until: { $gt: new Date() } },
+      { $inc: { bids_count: 1 } }
+    );
+    if (counted.modifiedCount !== 1) {
+      return res.status(400).json({ error: 'Bidding has closed for this job' });
+    }
+
+    try {
+      await bid.save();
+    } catch (err) {
+      await Job.updateOne({ _id: job._id }, { $inc: { bids_count: -1 } });
+      if (err.code === 11000) {
+        return res.status(400).json({ error: 'You already bid on this job' });
+      }
+      throw err;
+    }
 
     res.status(201).json(bid);
   } catch (err) {
@@ -102,7 +129,7 @@ router.get('/my-bids', authMiddleware, async (req, res, next) => {
   }
 });
 
-// Get bids for a job (owner sees all, sellers see only their own)
+// Get bids for a job (owner sees all once bidding closes, sellers see only their own)
 router.get('/job/:jobId', authMiddleware, async (req, res, next) => {
   try {
     const job = await Job.findById(req.params.jobId);
@@ -111,8 +138,9 @@ router.get('/job/:jobId', authMiddleware, async (req, res, next) => {
       return res.status(404).json({ error: 'Job not found' });
     }
 
-    // If requester is the job owner, return all bids
+    // If requester is the job owner, return all bids once bidding has closed
     if (job.owner_id.toString() === req.userId) {
+      if (biddingIsOpen(job)) return res.json([]);
       const bids = await Bid.find({ job_id: req.params.jobId })
         .populate('seller_id', 'name avatar average_rating')
         .sort({ amount: 1 });
@@ -143,12 +171,17 @@ router.post('/:id/withdraw', authMiddleware, async (req, res, next) => {
     }
 
     const job = await Job.findById(bid.job_id);
-    if (job.status !== 'open') {
+    if (!job || !biddingIsOpen(job)) {
       return res.status(400).json({ error: 'Cannot withdraw from closed job' });
     }
 
-    bid.status = 'withdrawn';
-    await bid.save();
+    const withdrawn = await Bid.updateOne(
+      { _id: bid._id, status: 'pending' },
+      { $set: { status: 'withdrawn', updatedAt: new Date() } }
+    );
+    if (withdrawn.modifiedCount !== 1) {
+      return res.status(400).json({ error: 'This bid is no longer active' });
+    }
 
     await Job.findByIdAndUpdate(bid.job_id, { $inc: { bids_count: -1 } });
 

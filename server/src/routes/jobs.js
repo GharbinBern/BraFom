@@ -3,6 +3,7 @@ import { body, validationResult, query } from 'express-validator';
 import Job from '../models/Job.js';
 import Bid from '../models/Bid.js';
 import User from '../models/User.js';
+import { biddingIsOpen } from '../auction.js';
 import { authMiddleware, optionalAuth } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -104,9 +105,12 @@ const applyReviewTimeoutIfNeeded = async (job) => {
 router.post('/', authMiddleware, [
   body('title').notEmpty(),
   body('description').notEmpty(),
-  body('budget').isNumeric({ min: 50 }),
+  body('budget').isFloat({ min: 50 }),
   body('category').isIn(ALLOWED_CATEGORIES),
-  body('deadline').isISO8601(),
+  body('deadline').isISO8601().custom((value) => {
+    if (new Date(value) <= new Date()) throw new Error('deadline must be in the future');
+    return true;
+  }),
   body('intake_details').custom((value, { req }) => {
     const category = req.body.category;
     const required = INTAKE_FIELDS_BY_CATEGORY[category] || [];
@@ -227,25 +231,24 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
 
     await applyReviewTimeoutIfNeeded(job);
 
-    // Get bids (if user is owner, show all; otherwise hide sealed bids)
+    // The owner reads the bids once bidding has closed. Everyone else only
+    // ever gets their own bid.
+    const isOwner = req.userId === job.owner_id._id.toString();
+    const sealed = biddingIsOpen(job);
     let bids = [];
-    if (req.userId === job.owner_id._id.toString()) {
-      // Owner: show all bids
+    if (isOwner && !sealed) {
       bids = await Bid.find({ job_id: job._id })
-        .populate('seller_id', 'name avatar average_rating')
+        .populate('seller_id', 'name avatar average_rating reviews_count total_jobs_completed')
         .sort({ amount: 1 });
-    } else {
-      // Non-owner: only show bids if auction is closed
-      if (new Date() > job.sealed_until) {
-        bids = await Bid.find({ job_id: job._id, status: 'pending' })
-          .populate('seller_id', 'name avatar average_rating')
-          .sort({ amount: 1 });
-      }
+    } else if (!isOwner && req.userId) {
+      bids = await Bid.find({ job_id: job._id, seller_id: req.userId })
+        .populate('seller_id', 'name avatar average_rating');
     }
 
     res.json({
       ...job.toObject(),
       bids,
+      bids_sealed: sealed,
     });
   } catch (err) {
     next(err);
@@ -272,7 +275,17 @@ router.put('/:id', authMiddleware, async (req, res, next) => {
     const { title, description, deadline } = req.body;
     if (title) job.title = title;
     if (description) job.description = description;
-    if (deadline) job.deadline = new Date(deadline);
+    if (deadline) {
+      const nextDeadline = new Date(deadline);
+      if (Number.isNaN(nextDeadline.getTime()) || nextDeadline <= new Date()) {
+        return res.status(400).json({ error: 'The closing date must be in the future' });
+      }
+      if (job.bids_count > 0) {
+        return res.status(400).json({ error: 'The closing date cannot change once there are bids' });
+      }
+      job.deadline = nextDeadline;
+      job.sealed_until = nextDeadline;
+    }
 
     await job.save();
     res.json(job);
@@ -321,22 +334,35 @@ router.post('/:id/close', authMiddleware, async (req, res, next) => {
       return res.status(403).json({ error: 'Not authorized' });
     }
 
-    const isAwardableOpen = job.status === 'open';
-    const isAwardableClosed = job.status === 'closed' && !job.winning_bid_id;
-    if (!isAwardableOpen && !isAwardableClosed) {
-      if (job.winning_bid_id) {
-        return res.status(400).json({ error: 'Winner already selected for this job' });
-      }
+    if (job.winning_bid_id) {
+      return res.status(400).json({ error: 'Winner already selected for this job' });
+    }
+    if (biddingIsOpen(job)) {
+      return res.status(400).json({ error: 'Bids are sealed until the closing date' });
+    }
+    if (!['open', 'closed'].includes(job.status)) {
       return res.status(400).json({ error: 'Job cannot be awarded in its current state' });
     }
 
     const bid = await Bid.findById(bid_id);
+    if (bid && bid.status !== 'pending') {
+      return res.status(400).json({ error: 'This bid is no longer available' });
+    }
     if (!bid || bid.job_id.toString() !== job._id.toString()) {
       return res.status(404).json({ error: 'Bid not found' });
     }
 
-    // Update job and bid
+    // Claim the job first. Only one request can match a job without a winner,
+    // so two clicks at the same moment cannot pick two providers.
     const acceptedAt = new Date();
+    const claimed = await Job.updateOne(
+      { _id: job._id, winning_bid_id: null },
+      { $set: { winning_bid_id: bid._id } }
+    );
+    if (claimed.modifiedCount !== 1) {
+      return res.status(400).json({ error: 'Winner already selected for this job' });
+    }
+
     job.status = 'closed';
     job.workflow_stage = 'contract';
     job.winning_bid_id = bid._id;
@@ -553,16 +579,10 @@ router.post('/:id/contract/confirm', authMiddleware, async (req, res, next) => {
   }
 });
 
-// Record escrow funding after buyer payment is confirmed
-router.post('/:id/escrow/deposit', authMiddleware, [
-  body('payment_intent_id').optional().isString(),
-], async (req, res, next) => {
+// Simulated payment. This records a status only: no card is charged and no
+// money is held.
+router.post('/:id/escrow/deposit', authMiddleware, async (req, res, next) => {
   try {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ errors: errors.array() });
-    }
-
     const job = await Job.findById(req.params.id);
     if (!job) {
       return res.status(404).json({ error: 'Job not found' });
@@ -580,13 +600,12 @@ router.post('/:id/escrow/deposit', authMiddleware, [
     const now = new Date();
     job.escrow_deposited_at = now;
     job.escrow_released = false;
-    job.payment_intent_id = req.body.payment_intent_id || job.payment_intent_id;
     job.workflow_stage = 'in_progress';
     job.updatedAt = now;
     await job.save();
 
     res.json({
-      message: 'Escrow funded. Seller can start work.',
+      message: 'Simulated payment recorded. The provider can start work.',
       job,
     });
   } catch (err) {
