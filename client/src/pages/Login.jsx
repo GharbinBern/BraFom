@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { api } from '../api'
 import { useAuthStore } from '../store'
 
 export default function LoginPage() {
@@ -23,6 +24,11 @@ export default function LoginPage() {
     }
   }, [location.search])
 
+  // The free server sleeps when idle, so wake it before the visitor signs in
+  useEffect(() => {
+    api.warmUp().catch(() => {})
+  }, [])
+
   const toggleRole = (role) => {
     setRoles((prev) =>
       prev.includes(role)
@@ -34,13 +40,17 @@ export default function LoginPage() {
   const handleDemoLogin = async (role) => {
     const demoEmail = role === 'buyer' ? 'demo.buyer@brafom.gh' : 'demo.seller@brafom.gh'
     setLoading(true)
+    const slowNotice = setTimeout(() => {
+      toast('Waking the demo server. This can take up to a minute.', { duration: 8000 })
+    }, 4000)
     try {
       await login(demoEmail, 'Demo1234')
       toast.success('Logged in as demo ' + (role === 'buyer' ? 'client' : 'provider'))
       navigate('/dashboard')
-    } catch {
-      toast.error('Demo login failed. Please try again.')
+    } catch (error) {
+      toast.error(error.response?.data?.error || 'Demo login failed. Please try again.')
     } finally {
+      clearTimeout(slowNotice)
       setLoading(false)
     }
   }

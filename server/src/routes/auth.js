@@ -11,7 +11,7 @@ import { authMiddleware } from '../middleware/auth.js';
 
 const router = express.Router();
 
-const DEMO_EMAILS = ['demo.buyer@brafom.gh', 'demo.seller@brafom.gh'];
+export const DEMO_EMAILS = ['demo.buyer@brafom.gh', 'demo.seller@brafom.gh'];
 
 // Register
 router.post('/register', [

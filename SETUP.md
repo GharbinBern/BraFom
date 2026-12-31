@@ -53,7 +53,7 @@ cp .env.example .env
 
 Edit `.env`:
 ```
-VITE_API_URL=http://localhost:5000
+VITE_API_URL=http://localhost:5000/api
 VITE_STRIPE_PUBLIC_KEY=pk_test_xxxxx
 ```
 
@@ -128,7 +128,7 @@ Both run in development mode with hot reload.
    - Select `client` as root directory
    - Add environment variables:
      ```
-     VITE_API_URL=https://biddown-api.up.railway.app (your Railway URL)
+     VITE_API_URL=https://biddown-api.up.railway.app/api (your Railway URL)
      VITE_STRIPE_PUBLIC_KEY=pk_test_xxxxx
      ```
    - Deploy

@@ -4,7 +4,8 @@ import cors from 'cors';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
 
-import authRoutes from './routes/auth.js';
+import User from './models/User.js';
+import authRoutes, { DEMO_EMAILS } from './routes/auth.js';
 import jobRoutes from './routes/jobs.js';
 import bidRoutes from './routes/bids.js';
 import reviewRoutes from './routes/reviews.js';
@@ -40,25 +41,47 @@ const hasPlaceholderMongoUri =
   mongoUri.includes('username:password@') ||
   mongoUri.includes('cluster.mongodb.net');
 
+// Requests share one connection attempt. A failed attempt is retried by the
+// next request, so the server recovers by itself once the database is back.
+let connecting = null;
+let refreshScheduled = false;
+
+function connectDb() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+  if (!connecting) {
+    connecting = mongoose.connect(mongoUri, { serverSelectionTimeoutMS: 8000 })
+      .then(() => {
+        console.log('Connected to MongoDB');
+        refreshOpenJobs();
+        if (!refreshScheduled) {
+          refreshScheduled = true;
+          startJobRefreshSchedule(6);
+        }
+      })
+      .catch((err) => {
+        console.warn('⚠ MongoDB connection error:', err.message);
+        throw err;
+      })
+      .finally(() => {
+        connecting = null;
+      });
+  }
+  return connecting;
+}
+
 if (hasPlaceholderMongoUri) {
   console.warn('⚠ MongoDB URI is not configured. Update server/.env MONGODB_URI with your real Atlas URI or a local URI (mongodb://127.0.0.1:27017/biddown).');
 } else {
-  mongoose.connect(mongoUri, {
-    serverSelectionTimeoutMS: 5000,
-  }).then(() => {
-    console.log('Connected to MongoDB');
-    refreshOpenJobs();
-    startJobRefreshSchedule(6);
-  }).catch(err => {
-    console.warn('⚠ MongoDB connection error (development mode continues):', err.message);
-  });
+  connectDb().catch(() => {});
 }
 
-const requireDbConnection = (req, res, next) => {
-  // 1 = connected, 2 = connecting, 0 = disconnected, 3 = disconnecting
-  if (mongoose.connection.readyState !== 1) {
+const requireDbConnection = async (req, res, next) => {
+  try {
+    if (hasPlaceholderMongoUri) throw new Error('MONGODB_URI is not configured');
+    await connectDb();
+  } catch {
     return res.status(503).json({
-      error: 'Database unavailable. Verify MONGODB_URI and Atlas network/DNS settings.',
+      error: 'The database is unavailable right now. Please try again in a minute.',
     });
   }
   next();
@@ -74,6 +97,16 @@ app.use('/api/analytics', requireDbConnection, analyticsRoutes);
 // Health check
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date() });
+});
+
+// Runs a real query. The daily keep-alive job and the login page call this.
+app.get('/api/health/db', requireDbConnection, async (req, res) => {
+  try {
+    const demoUsers = await User.countDocuments({ email: { $in: DEMO_EMAILS } });
+    res.json({ status: 'ok', database: 'ok', demoAccounts: demoUsers === DEMO_EMAILS.length });
+  } catch {
+    res.status(503).json({ status: 'error', database: 'unavailable' });
+  }
 });
 
 // 404 handler

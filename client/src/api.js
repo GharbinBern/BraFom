@@ -32,6 +32,9 @@ client.interceptors.response.use(
 )
 
 export const api = {
+  // Wakes the server and its database
+  warmUp: () => client.get('/health/db'),
+
   // Auth
   register: (data) => client.post('/auth/register', data),
   login: (data) => client.post('/auth/login', data),
