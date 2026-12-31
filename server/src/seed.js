@@ -6,6 +6,7 @@ import Job from './models/Job.js';
 import Bid from './models/Bid.js';
 import Review from './models/Review.js';
 import ProviderProfile from './models/Provider.js';
+import { sampleIntakeDetails } from './sampleJobDetails.js';
 
 dotenv.config();
 
@@ -50,19 +51,6 @@ const SELLER_NAMES = [
   'Harriet Bonsu', 'Isaac Agyemang', 'Doris Tetteh', 'Clement Ofori',
   'Agnes Asiedu', 'Kofi Mensah', 'Adwoa Boateng', 'Kwesi Frimpong',
   'Ama Osei', 'Yaw Darko', 'Efua Twumasi', 'Kwame Bonsu',
-];
-
-const GHANA_LOCATIONS = [
-  'East Legon, Accra', 'Labone, Accra', 'Airport Residential, Accra',
-  'Cantonments, Accra', 'Dzorwulu, Accra', 'Adenta, Accra',
-  'Tema Community 7', 'Tema Community 18', 'Spintex Road, Accra',
-  'Haatso, Accra', 'Tesano, Accra', 'Dansoman, Accra',
-  'Achimota, Accra', 'Madina, Accra', 'Ashaiman, Greater Accra',
-  'Kasoa, Central Region', 'Adum, Kumasi', 'KNUST Area, Kumasi',
-  'Nhyiaeso, Kumasi', 'Asokwa, Kumasi', 'Bantama, Kumasi',
-  'Takoradi, Western Region', 'Cape Coast, Central Region',
-  'Tamale, Northern Region', 'Koforidua, Eastern Region',
-  'Osu, Accra', 'North Ridge, Accra', 'Roman Ridge, Accra',
 ];
 
 const CATEGORY_TEMPLATES = {
@@ -165,7 +153,7 @@ const CATEGORY_TEMPLATES = {
       budgetRange: [450, 1700],
     },
     {
-      title: 'A-level accounting and business studies coaching, SHS 2',
+      title: 'SHS 2 accounting and business management coaching',
       description: 'My daughter is in SHS 2 studying Business and is weak in both Accounting and Business Management. She struggles with ledger entries, trial balances, trading accounts, and strategic management theory. I need a business teacher or professional with teaching experience to deliver two sessions per week of 90 minutes each at our East Legon home. The tutor should provide model answers for past WASSCE questions, build a structured revision timetable, and conduct a mock exam at the midway point.',
       budgetRange: [400, 1500],
     },
@@ -304,7 +292,7 @@ const CATEGORY_TEMPLATES = {
       budgetRange: [600, 2200],
     },
     {
-      title: 'Post-party full clean for event venue in Dansoman',
+      title: 'Post-party full clean for family home in Dansoman',
       description: 'A private home in Dansoman hosted a 100-person birthday party last weekend and needs a full post-event clean. The outdoor compound, large living room, two bathrooms, and kitchen all need thorough attention: removal and disposal of all event rubbish, full floor washing throughout, bathroom sanitisation, kitchen cleaning, wiping of all furniture surfaces, and removal of all temporary decorations left behind. Work needs to be completed within one day. A team of at least four experienced cleaners is required. Cleaning materials must be brought by the team.',
       budgetRange: [350, 1300],
     },
@@ -475,7 +463,7 @@ const CATEGORY_TEMPLATES = {
       budgetRange: [1200, 4000],
     },
     {
-      title: 'University graduation dinner catering, 40 families',
+      title: 'University graduation dinner catering, 40 guests',
       description: 'I am coordinating a private celebration dinner following a graduation ceremony for approximately 40 family members and friends of a graduate. The seated dinner at a hired venue in Accra runs from 7pm to approximately 10pm. I need a caterer to provide a two-course seated meal with a starter, a main course, dessert, and soft drinks service throughout the evening. Food should be a blend of Ghanaian and continental dishes. Staffing should include at least three serving staff. Tableware, napkins, and serving equipment should all be supplied by the caterer.',
       budgetRange: [800, 3000],
     },
@@ -883,57 +871,6 @@ function pickUnique(list, count) {
   return picked;
 }
 
-function sampleIntakeDetails(category) {
-  switch (category) {
-    case 'Home Repairs':
-      return {
-        location: randomFrom(GHANA_LOCATIONS),
-        issue_type: randomFrom(['Plumbing', 'Electrical', 'Carpentry', 'Tiling', 'AC Service', 'Metalwork', 'Roofing', 'Waterproofing']),
-        access_window: randomFrom(['Weekdays 8am to 5pm', 'Saturday morning', 'Any day after 2pm', 'Weekends only', 'Flexible']),
-      };
-    case 'Tutoring':
-      return {
-        subject: randomFrom(['Elective Mathematics', 'Core Maths', 'Integrated Science', 'English Language', 'Python and Data', 'French', 'Social Studies', 'Physics', 'Accounting']),
-        level: randomFrom(['Primary', 'JHS', 'SHS', 'University', 'Adult Professional']),
-        sessions_per_week: String(randomInt(2, 4)),
-      };
-    case 'Photography':
-      return {
-        shoot_type: randomFrom(['Graduation', 'Product', 'Corporate Event', 'Traditional Wedding', 'Naming Ceremony', 'Restaurant and Food', 'Fashion', 'Real Estate', 'School Event']),
-        event_date: new Date(Date.now() + randomInt(3, 28) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
-        deliverables: randomFrom(['80 or more edited photos', '150 edited photos and gallery link', 'Web and print formats', 'Same-day social media preview']),
-      };
-    case 'Cleaning':
-      return {};
-    case 'Delivery':
-      return {
-        pickup_location: randomFrom(['Tema', 'Spintex', 'Dansoman', 'Darkuman', 'Madina', 'Accra CBD', 'Osu', 'Cantonments']),
-        dropoff_location: randomFrom(['Adenta', 'Labone', 'Kumasi', 'Kasoa', 'East Legon', 'KIA Airport', 'Roman Ridge', 'Tamale']),
-        load_type: randomFrom(['Full household furniture', 'Parcel deliveries', 'Event equipment', 'Branded cargo', 'School children', 'Office equipment', 'Cold chain pharmaceuticals']),
-      };
-    case 'Design & Print':
-      return {
-        asset_type: randomFrom(['Brand identity package', 'Event flyer and banner', 'Menu design', 'Social media content', 'Product labels', 'Annual report', 'Wedding stationery', 'Vehicle branding']),
-        quantity: randomFrom(['500 copies', '1000 copies', 'Digital only', '200 copies and digital']),
-        print_deadline: randomFrom(['5 working days', '8 working days', '10 working days', 'Flexible']),
-      };
-    case 'Catering':
-      return {
-        guest_count: String(randomInt(15, 200)),
-        event_type: randomFrom(['Engagement and Knocking', 'Office daily lunch', 'Birthday party', 'Boardroom lunch', 'Funeral reception', 'Naming ceremony', 'Wedding reception', 'Corporate cocktail']),
-        location: randomFrom(GHANA_LOCATIONS),
-      };
-    case 'IT & Tech Support':
-      return {
-        service_type: randomFrom(['Network setup', 'Device cleanup and antivirus', 'Website development', 'Accounting software setup', 'CCTV installation', 'E-commerce setup', 'IT support retainer', 'Custom software build']),
-        location: randomFrom(GHANA_LOCATIONS),
-        timeline: randomFrom(['Urgent, within 48 hours', '3 to 5 working days', '1 week', 'Flexible']),
-      };
-    default:
-      return {};
-  }
-}
-
 function sampleBidProposal(category) {
   const detailByCategory = {
     'Home Repairs': randomFrom(['All materials and consumables included in bid price', 'Site inspection and full parts sourcing included']),
@@ -1165,7 +1102,7 @@ function createJobDocs(buyers) {
         title: template.title,
         description: template.description,
         category,
-        intake_details: sampleIntakeDetails(category),
+        intake_details: sampleIntakeDetails(template.title, deadline),
         budget,
         owner_id: owner._id,
         deadline,

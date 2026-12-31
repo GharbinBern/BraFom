@@ -1,6 +1,7 @@
 import Job from './models/Job.js';
 import Bid from './models/Bid.js';
 import User from './models/User.js';
+import { sampleIntakeDetails } from './sampleJobDetails.js';
 
 const MIN_OPEN_JOBS = 15;
 
@@ -9,20 +10,7 @@ const CATEGORIES = [
   'Delivery', 'Design & Print', 'Catering', 'IT & Tech Support',
 ];
 
-const GHANA_LOCATIONS = [
-  'East Legon, Accra', 'Labone, Accra', 'Airport Residential, Accra',
-  'Cantonments, Accra', 'Dzorwulu, Accra', 'Adenta, Accra',
-  'Tema Community 7', 'Tema Community 18', 'Spintex Road, Accra',
-  'Haatso, Accra', 'Tesano, Accra', 'Dansoman, Accra',
-  'Achimota, Accra', 'Madina, Accra', 'Ashaiman, Greater Accra',
-  'Kasoa, Central Region', 'Adum, Kumasi', 'KNUST Area, Kumasi',
-  'Nhyiaeso, Kumasi', 'Asokwa, Kumasi', 'Bantama, Kumasi',
-  'Takoradi, Western Region', 'Cape Coast, Central Region',
-  'Tamale, Northern Region', 'Koforidua, Eastern Region',
-  'Osu, Accra', 'North Ridge, Accra', 'Roman Ridge, Accra',
-];
-
-const CATEGORY_TEMPLATES = {
+export const CATEGORY_TEMPLATES = {
   'Home Repairs': [
     { title: 'Repair leaking polytank and replace float valve', description: 'The 5,000-litre overhead polytank has been dripping for three weeks and developed a visible crack near the base fitting. The float valve no longer shuts off flow properly, so the overflow pipe runs all night. I need a qualified plumber to inspect the tank, replace the float valve with a quality brass unit, seal the crack with polytank repair compound, check all inlet and outlet pipework, and do a pressure test before handoff. All materials should be included in the quote. Work must be completed within two working days.', budgetRange: [280, 950] },
     { title: 'Replaster cracked bedroom walls and repaint', description: 'Two bedroom walls have developed hairline and structural cracks from building settlement. The master bedroom has three cracks about 1.5 metres long running from window corners. The second bedroom has minor surface cracks near the cornice. I need a skilled tradesman to chip out all damaged sections, apply bonding agent, replaster to a smooth finish, sand back, prime, and apply two coats of Dulux emulsion in the existing off-white shade. The house is occupied so dustsheets and careful cleanup are essential.', budgetRange: [450, 1600] },
@@ -68,74 +56,12 @@ const CATEGORY_TEMPLATES = {
   ],
 };
 
-const INTAKE_FIELDS_BY_CATEGORY = {
-  'Home Repairs': { location: true, issue_type: true, access_window: true },
-  Tutoring: { subject: true, level: true, sessions_per_week: true },
-  Photography: { shoot_type: true, event_date: true, deliverables: true },
-  Cleaning: {},
-  Delivery: { pickup_location: true, dropoff_location: true, load_type: true },
-  'Design & Print': { asset_type: true, quantity: true, print_deadline: true },
-  Catering: { guest_count: true, event_type: true, location: true },
-  'IT & Tech Support': { service_type: true, location: true, timeline: true },
-};
-
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
 function randomFrom(list) {
   return list[randomInt(0, list.length - 1)];
-}
-
-function sampleIntakeDetails(category) {
-  switch (category) {
-    case 'Home Repairs':
-      return {
-        location: randomFrom(GHANA_LOCATIONS),
-        issue_type: randomFrom(['Plumbing', 'Electrical', 'Carpentry', 'Tiling', 'AC Service', 'Metalwork', 'Roofing', 'Waterproofing']),
-        access_window: randomFrom(['Weekdays 8am to 5pm', 'Saturday morning', 'Any day after 2pm', 'Weekends only', 'Flexible']),
-      };
-    case 'Tutoring':
-      return {
-        subject: randomFrom(['Elective Mathematics', 'Core Maths', 'Integrated Science', 'English Language', 'Python and Data', 'French', 'Social Studies', 'Physics', 'Accounting']),
-        level: randomFrom(['Primary', 'JHS', 'SHS', 'University', 'Adult Professional']),
-        sessions_per_week: String(randomInt(2, 4)),
-      };
-    case 'Photography':
-      return {
-        shoot_type: randomFrom(['Graduation', 'Product', 'Corporate Event', 'Traditional Wedding', 'Naming Ceremony', 'Restaurant and Food', 'Fashion', 'Real Estate', 'School Event']),
-        event_date: new Date(Date.now() + randomInt(3, 28) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
-        deliverables: randomFrom(['80 or more edited photos', '150 edited photos and gallery link', 'Web and print formats', 'Same-day social media preview']),
-      };
-    case 'Cleaning':
-      return {};
-    case 'Delivery':
-      return {
-        pickup_location: randomFrom(['Tema', 'Spintex', 'Dansoman', 'Darkuman', 'Madina', 'Accra CBD', 'Osu', 'Cantonments']),
-        dropoff_location: randomFrom(['Adenta', 'Labone', 'Kumasi', 'Kasoa', 'East Legon', 'KIA Airport', 'Roman Ridge', 'Tamale']),
-        load_type: randomFrom(['Full household furniture', 'Parcel deliveries', 'Event equipment', 'Branded cargo', 'Office equipment', 'Cold chain pharmaceuticals']),
-      };
-    case 'Design & Print':
-      return {
-        asset_type: randomFrom(['Brand identity package', 'Event flyer and banner', 'Menu design', 'Social media content', 'Product labels', 'Annual report', 'Wedding stationery', 'Vehicle branding']),
-        quantity: randomFrom(['500 copies', '1000 copies', 'Digital only', '200 copies and digital']),
-        print_deadline: randomFrom(['5 working days', '8 working days', '10 working days', 'Flexible']),
-      };
-    case 'Catering':
-      return {
-        guest_count: String(randomInt(15, 200)),
-        event_type: randomFrom(['Engagement and Knocking', 'Office daily lunch', 'Birthday party', 'Boardroom lunch', 'Funeral reception', 'Naming ceremony', 'Wedding reception', 'Corporate cocktail']),
-        location: randomFrom(GHANA_LOCATIONS),
-      };
-    case 'IT & Tech Support':
-      return {
-        service_type: randomFrom(['Network setup', 'Device cleanup and antivirus', 'Website development', 'Accounting software setup', 'CCTV installation', 'E-commerce setup', 'IT support retainer', 'Custom software build']),
-        location: randomFrom(GHANA_LOCATIONS),
-        timeline: randomFrom(['Urgent, within 48 hours', '3 to 5 working days', '1 week', 'Flexible']),
-      };
-    default:
-      return {};
-  }
 }
 
 function sampleBidProposal(category) {
@@ -187,6 +113,8 @@ async function reopenExpiredJobs(needed) {
       filter: { _id: job._id },
       update: {
         $set: {
+          // Older sample jobs were stored with details that did not match
+          intake_details: { ...job.intake_details, ...sampleIntakeDetails(job.title, deadlines[i]) },
           status: 'open',
           workflow_stage: 'bidding',
           deadline: deadlines[i],
@@ -228,7 +156,7 @@ async function createFreshJobs(needed, { ownerId, closed = false } = {}) {
       title: template.title,
       description: template.description,
       category,
-      intake_details: sampleIntakeDetails(category),
+      intake_details: sampleIntakeDetails(template.title, deadline),
       budget,
       owner_id: ownerId || randomFrom(buyers)._id,
       deadline,
