@@ -1,478 +1,182 @@
-# BidDown API Documentation
+# BraFom API
 
-Base URL: `/api`
+Every address below starts with `/api`. On your own computer that is `http://localhost:5001/api`. Requests and answers use JSON.
 
-All endpoints require JSON format. Authentication uses Bearer tokens in the `Authorization` header.
+**Login** means that the request needs the header `Authorization: Bearer <token>`. Registering and logging in both return a token, which lasts seven days.
 
-## Authentication
+In the API, a client has the role `buyer` and a provider has the role `seller`. Prices are in Ghana cedis.
 
-### Register
-```
-POST /auth/register
-```
-**Body:**
+## Accounts
+
+| Method | Address | Login | What it does |
+|---|---|---|---|
+| POST | `/auth/register` | No | Creates an account and returns `token` and `user` |
+| POST | `/auth/login` | No | Returns `token` and `user` |
+| GET | `/auth/me` | Yes | Returns your own account |
+| PUT | `/auth/me/profile` | Yes | Changes your name, email, phone, city, skills and other details |
+| GET | `/auth/users/:userId` | No | Returns a public profile, without the email, phone number or password |
+
 ```json
 {
-  "email": "user@example.com",
-  "password": "secure-password",
-  "name": "John Doe",
-  "roles": ["buyer"] // or ["seller"] or ["buyer", "seller"]
-}
-```
-**Response:**
-```json
-{
-  "token": "jwt_token_here",
-  "user": { /* user object */ }
-}
-```
-
-### Login
-```
-POST /auth/login
-```
-**Body:**
-```json
-{
-  "email": "user@example.com",
-  "password": "secure-password"
-}
-```
-**Response:**
-```json
-{
-  "token": "jwt_token_here",
-  "user": { /* user object */ }
+  "email": "ama@example.com",
+  "password": "at-least-6-characters",
+  "name": "Ama Mensah",
+  "roles": ["buyer"]
 }
 ```
 
-### Get Current User
-```
-GET /auth/me
-Authorization: Bearer {token}
-```
-**Response:**
-```json
-{
-  "_id": "user_id",
-  "email": "user@example.com",
-  "name": "John Doe",
-  "roles": ["buyer"],
-  "average_rating": 4.8,
-  "reviews_count": 12
-}
-```
-
----
+`roles` can hold `buyer`, `seller` or both. In a public profile, `is_sample` is true for sample accounts. Reliability figures that were never recorded are `null`.
 
 ## Jobs
 
-### List Jobs
-```
-GET /jobs?category=Design&status=open&page=1&limit=20&search=logo
-```
-**Query Parameters:**
-- `category` - Design, Development, Marketing, Writing, Legal, Consulting, Other
-- `status` - open, closed, completed
-- `page` - pagination (default 1)
-- `limit` - items per page (default 20, max 100)
-- `search` - search in title and description
+| Method | Address | Login | What it does |
+|---|---|---|---|
+| GET | `/jobs` | No | Lists jobs, newest first |
+| GET | `/jobs/:id` | Optional | Returns one job and the bids that you may see |
+| POST | `/jobs` | Yes | Posts a job |
+| PUT | `/jobs/:id` | Owner | Changes the title, description or closing time of an open job |
+| DELETE | `/jobs/:id` | Owner | Deletes an open job and its bids |
+| POST | `/jobs/:id/close` | Owner | Chooses a bid after bidding has closed |
 
-**Response:**
+The list accepts `category`, `status`, `search`, `owner`, `page` and `limit`. `status` can be `open`, `closed`, `completed` or `all`, and the default is `open`. The default `limit` is 20.
+
+The categories are `Home Repairs`, `Tutoring`, `Photography`, `Cleaning`, `Delivery`, `Design & Print`, `Catering` and `IT & Tech Support`.
+
+### Post a job
+
 ```json
 {
-  "jobs": [
-    {
-      "_id": "job_id",
-      "title": "Logo Design",
-      "description": "Modern logo for fintech startup",
-      "budget": 800,
-      "category": "Design",
-      "deadline": "2024-03-01T00:00:00Z",
-      "owner_id": { /* user object */ },
-      "status": "open",
-      "bids_count": 5,
-      "createdAt": "2024-02-20T00:00:00Z"
-    }
-  ],
-  "pagination": {
-    "page": 1,
-    "limit": 20,
-    "total": 145,
-    "pages": 8
+  "title": "Repair a leaking polytank",
+  "description": "The float valve does not shut off and the tank drips.",
+  "category": "Home Repairs",
+  "budget": 950,
+  "deadline": "2027-02-01T18:00:00.000Z",
+  "intake_details": {
+    "location": "Adenta, Accra",
+    "issue_type": "Plumbing",
+    "access_window": "Weekdays"
   }
 }
 ```
 
-### Get Job Details
-```
-GET /jobs/:id
-```
-**Response:**
+`budget` is the top price and must be at least 50. `deadline` is the closing time and must be in the future. Each category needs its own `intake_details`.
+
+| Category | Required details |
+|---|---|
+| Home Repairs | `location`, `issue_type`, `access_window` |
+| Tutoring | `subject`, `level`, `sessions_per_week` |
+| Photography | `shoot_type`, `event_date`, `deliverables` |
+| Cleaning | `property_size`, `frequency`, `supplies_provided` |
+| Delivery | `pickup_location`, `dropoff_location`, `load_type` |
+| Design & Print | `asset_type`, `quantity`, `print_deadline` |
+| Catering | `guest_count`, `event_type`, `location` |
+| IT & Tech Support | `service_type`, `location`, `timeline` |
+
+### Who sees the bids
+
+`GET /jobs/:id` returns `bids_count`, `bids_sealed` and `bids`.
+
+| Who asks | While bidding is open | After closing |
+|---|---|---|
+| The client who owns the job | An empty list | Every bid, lowest price first |
+| A provider | Only their own bid | Only their own bid |
+| A visitor without a login | An empty list | An empty list |
+
+After the client chooses, the winning bid is part of the job and is public.
+
+### Choose a bid
+
 ```json
-{
-  "_id": "job_id",
-  "title": "Logo Design",
-  "description": "Modern logo for fintech startup",
-  "budget": 800,
-  "category": "Design",
-  "deadline": "2024-03-01T00:00:00Z",
-  "owner_id": { /* user object */ },
-  "status": "open",
-  "bids": [
-    {
-      "_id": "bid_id",
-      "amount": 650,
-      "note": "I can deliver in 5 days",
-      "seller_id": { /* user object */ },
-      "created_at": "2024-02-20T12:00:00Z"
-    }
-  ],
-  "bids_count": 1,
-  "sealed_until": "2024-03-01T00:00:00Z",
-  "createdAt": "2024-02-20T00:00:00Z"
-}
+{ "bid_id": "the id of the bid" }
 ```
 
-### Create Job
-```
-POST /jobs
-Authorization: Bearer {token}
-```
-**Body:**
-```json
-{
-  "title": "Logo Design",
-  "description": "Modern logo for fintech startup...",
-  "budget": 800,
-  "category": "Design",
-  "deadline": "2024-03-01T00:00:00Z"
-}
-```
-**Response:** 201 Created with job object
-
-### Update Job
-```
-PUT /jobs/:id
-Authorization: Bearer {token}
-```
-**Body:**
-```json
-{
-  "title": "Updated Title",
-  "description": "Updated description",
-  "deadline": "2024-03-05T00:00:00Z"
-}
-```
-**Response:** Updated job object
-
-### Delete Job
-```
-DELETE /jobs/:id
-Authorization: Bearer {token}
-```
-Only owners can delete open jobs.
-
-**Response:**
-```json
-{
-  "message": "Job deleted"
-}
-```
-
-### Close Job & Accept Bid
-```
-POST /jobs/:id/close
-Authorization: Bearer {token}
-```
-**Body:**
-```json
-{
-  "bid_id": "winning_bid_id"
-}
-```
-**Response:**
-```json
-{
-  "message": "Bid accepted",
-  "job": { /* updated job */ },
-  "bid": { /* winning bid */ }
-}
-```
-
----
+The server refuses this before closing, and it refuses a second choice. The closing time cannot change after the first bid.
 
 ## Bids
 
-### Submit Bid
-```
-POST /bids
-Authorization: Bearer {token}
-```
-**Body:**
+| Method | Address | Login | What it does |
+|---|---|---|---|
+| POST | `/bids` | Provider | Sends a bid |
+| GET | `/bids/my-bids` | Yes | Lists your own bids with their jobs |
+| GET | `/bids/job/:jobId` | Yes | Returns the bids that you may see, by the same rules as above |
+| POST | `/bids/:id/withdraw` | Bidder | Withdraws a bid while bidding is open |
+
 ```json
 {
-  "job_id": "job_id",
-  "amount": 650,
-  "note": "I can deliver in 5 days with unlimited revisions"
-}
-```
-**Response:** 201 Created with bid object
-
-**Validation:**
-- Bid amount must be > $50
-- Bid amount must be ≤ job budget
-- User cannot bid on own job
-- User can only bid once per job
-- Job must be open
-
-### Get My Bids
-```
-GET /bids/my-bids
-Authorization: Bearer {token}
-```
-**Response:**
-```json
-[
-  {
-    "_id": "bid_id",
-    "job_id": { /* job object */ },
-    "amount": 650,
-    "note": "I can deliver in 5 days",
-    "status": "pending",
-    "createdAt": "2024-02-20T12:00:00Z"
+  "job_id": "the id of the job",
+  "amount": 815,
+  "note": "Optional message",
+  "proposal": {
+    "timeline_days": 2,
+    "category_detail": "New brass float valve, parts included",
+    "milestone_plan": "Inspect, replace the valve, test",
+    "supervision_plan": "A WhatsApp message after each step"
   }
-]
-```
-
-### Get Job Bids (Owner Only)
-```
-GET /bids/job/:jobId
-Authorization: Bearer {token}
-```
-Only the job owner can view all bids.
-
-**Response:**
-```json
-[
-  {
-    "_id": "bid_id",
-    "amount": 650,
-    "note": "5 day delivery...",
-    "seller_id": { /* user object */ },
-    "status": "pending"
-  }
-]
-```
-
-### Withdraw Bid
-```
-POST /bids/:id/withdraw
-Authorization: Bearer {token}
-```
-**Response:**
-```json
-{
-  "message": "Bid withdrawn"
 }
 ```
 
----
+`amount` must be at least 50 and no more than the top price. Every field in `proposal` is required. You can bid once on each job, and never on your own.
+
+## Work
+
+These addresses work only for the client and the chosen provider, and only at the right stage.
+
+| Method | Address | Who | Stage | What it does |
+|---|---|---|---|---|
+| GET | `/jobs/:id/workflow` | Both | Any | Returns the job and your role in it |
+| PUT | `/jobs/:id/contract` | Client | `contract` | Changes `scope`, `deadline` or `agreed_price`, and clears both agreements |
+| POST | `/jobs/:id/contract/confirm` | Both | `contract` | Agrees to the terms |
+| POST | `/jobs/:id/escrow/deposit` | Client | `escrow` | Records the simulated payment |
+| POST | `/jobs/:id/work/start` | Provider | `in_progress` | Marks the work as started |
+| POST | `/jobs/:id/work/progress` | Provider | `in_progress` | Adds a progress `message` |
+| POST | `/jobs/:id/work/submit` | Provider | `in_progress` | Sends the work for approval, with an optional `note` and `deliverable_url` |
+| POST | `/jobs/:id/review/approve` | Client | `review` | Approves the work and completes the job |
+| POST | `/jobs/:id/review/request-revision` | Client | `review` | Asks for one correction, with an optional `reason` |
+| POST | `/jobs/:id/dispute` | Client | `review` | Records a dispute, with an optional `reason` |
+| POST | `/jobs/:id/workflow/check-timeout` | Both | `review` | Completes the job if the client has not answered for 48 hours |
+
+**No card is charged and no money is held.** The payment step only records a date, so that the job can move to the next stage. The agreed price cannot be lower than the chosen bid.
 
 ## Reviews
 
-### Create Review
-```
-POST /reviews
-Authorization: Bearer {token}
-```
-**Body:**
-```json
-{
-  "job_id": "job_id",
-  "seller_id": "seller_id",
-  "rating": 5,
-  "comment": "Great work, very professional",
-  "quality_rating": 5,
-  "communication_rating": 4,
-  "timeliness_rating": 5
-}
-```
-**Response:** 201 Created with review object
+| Method | Address | Login | What it does |
+|---|---|---|---|
+| POST | `/reviews` | Client or chosen provider | Reviews the other person, once for each job |
+| GET | `/reviews/seller/:sellerId` | No | Returns a person's reviews, count and average |
+| GET | `/reviews/job/:jobId` | Client or chosen provider | Returns the reviews of one job |
 
-**Validation:**
-- Rating must be 1-5
-- Only buyer can review
-- Job must be completed
+A review needs a `job_id` and a `rating` from 1 to 5. A `comment` is optional.
 
-### Get Seller Reviews
-```
-GET /reviews/seller/:sellerId
-```
-**Response:**
-```json
-{
-  "count": 12,
-  "average_rating": 4.8,
-  "reviews": [
-    {
-      "_id": "review_id",
-      "rating": 5,
-      "comment": "Great work",
-      "buyer_id": { /* user object */ },
-      "createdAt": "2024-02-20T00:00:00Z"
-    }
-  ]
-}
-```
+## Totals
 
----
+These addresses need no login. They return totals and averages, which include the sample data.
 
-## Analytics
+| Method | Address | What it returns |
+|---|---|---|
+| GET | `/analytics/market` | Jobs, providers and savings |
+| GET | `/analytics/categories` | Average top price and winning bid in each category |
+| GET | `/analytics/bids` | Number of bids on each job |
 
-### Market-wide Analytics
-```
-GET /analytics/market
-```
-**Response:**
-```json
-{
-  "jobs": {
-    "total": 2841,
-    "open": 145,
-    "closed": 2100,
-    "completed": 596
-  },
-  "savings": {
-    "totalBudget": 1234567,
-    "totalSpent": 890123,
-    "totalSavings": 344444,
-    "avgSavingsPercent": 27.89
-  }
-}
-```
+## Health
 
-### Category Analytics
-```
-GET /analytics/categories
-```
-**Response:**
-```json
-[
-  {
-    "category": "Design",
-    "jobCount": 412,
-    "avgBudget": 850.00,
-    "avgWinningBid": 620.00,
-    "avgSavingsPercent": 27.06
-  },
-  {
-    "category": "Development",
-    "jobCount": 687,
-    "avgBudget": 2150.00,
-    "avgWinningBid": 1480.00,
-    "avgSavingsPercent": 31.16
-  }
-]
-```
+`GET /health/db` runs a real database query. It returns 200 when the database answers and 503 when it does not.
 
-### Bid Analytics
-```
-GET /analytics/bids
-```
-**Response:**
-```json
-{
-  "stats": {
-    "avgBidsPerJob": 6.7,
-    "maxBids": 23,
-    "minBids": 1,
-    "totalJobs": 2100
-  },
-  "distribution": [
-    { "_id": "1-3", "count": 542 },
-    { "_id": "4-6", "count": 1156 },
-    { "_id": "7+", "count": 402 }
-  ]
-}
-```
+## Errors
 
----
-
-## Payments (Stripe)
-
-### Create Payment Intent
-```
-POST /payments/create-intent
-Authorization: Bearer {token}
-```
-**Body:**
-```json
-{
-  "job_id": "job_id"
-}
-```
-**Response:**
-```json
-{
-  "clientSecret": "pi_xxxxx_secret_xxxxx"
-}
-```
-
-### Confirm Payment
-```
-POST /payments/confirm
-Authorization: Bearer {token}
-```
-**Body:**
-```json
-{
-  "job_id": "job_id",
-  "payment_intent_id": "pi_xxxxx"
-}
-```
-**Response:**
-```json
-{
-  "message": "Payment confirmed and funds released",
-  "job": { /* updated job */ }
-}
-```
-
----
-
-## Error Handling
-
-All errors return consistent format:
+Most errors look like this.
 
 ```json
-{
-  "error": "Error message here",
-  "details": ["field error 1", "field error 2"] // optional
-}
+{ "error": "Bidding has closed for this job" }
 ```
 
-**Common Status Codes:**
-- `400` - Bad request (validation error)
-- `401` - Unauthorized (missing/invalid token)
-- `403` - Forbidden (no permission)
-- `404` - Not found
-- `500` - Server error
+If a field is missing or wrong, the answer has a list named `errors`, and each item has a `msg` and a `path`.
 
----
+| Status | Meaning |
+|---|---|
+| 400 | The request is wrong, or the job is not at the right stage |
+| 401 | The token is missing, wrong or expired |
+| 403 | You are not allowed to do this |
+| 404 | It does not exist |
+| 503 | The database is unavailable |
 
-## Rate Limiting
-
-Plans for future:
-- 100 requests per minute per IP
-- 1000 requests per day per authenticated user
-
----
-
-## Webhooks
-
-Stripe webhooks for payment events:
-- `payment_intent.succeeded` - Auto-release funds
-- `payment_intent.payment_failed` - Send notification
-
-Setup webhook URL in Stripe dashboard → https://your-api.com/api/payments/webhook
+There is no limit on the number of requests.
