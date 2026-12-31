@@ -150,7 +150,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'BECE full preparation, all core subjects, Kumasi',
-      description: 'My son is in JHS 3 and sitting the BECE in four months. His terminal mock results were unsatisfactory: English 52 percent, Maths 44 percent, Social Studies 48 percent. He is a capable student but lacks exam technique and time management. I need a tutor with BECE preparation experience to work across all three core subjects, focusing on past paper practice, time-allocation strategy, and filling key knowledge gaps. Sessions should be four evenings per week, two hours each.',
+      description: 'My son is in JHS 3 and sitting the BECE in four months. His terminal mock results were unsatisfactory. He scored 52 percent in English, 44 percent in Maths and 48 percent in Social Studies. He is a capable student but lacks exam technique and time management. I need a tutor with BECE preparation experience to work across all three core subjects, focusing on past paper practice, time-allocation strategy, and filling key knowledge gaps. Sessions should be four evenings per week, two hours each.',
       budgetRange: [450, 1700],
     },
     {
@@ -170,7 +170,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'IELTS preparation intensive, target band 7.0',
-      description: 'I am preparing for the IELTS Academic test in eight weeks and am targeting a band score of 7.0 for a UK university application. My current estimated level is around 5.5. I need an experienced IELTS tutor to deliver sessions covering all four skills: listening, reading, writing, and speaking. Special focus on Task 1 and Task 2 writing and the speaking interview format. I want at least two full timed mock tests during the preparation period with detailed score feedback. Sessions twice a week, 2 hours each, at my Accra home or online.',
+      description: 'I am preparing for the IELTS Academic test in eight weeks and am targeting a band score of 7.0 for a UK university application. My current estimated level is around 5.5. I need an experienced IELTS tutor to deliver sessions covering listening, reading, writing, and speaking. Special focus on Task 1 and Task 2 writing and the speaking interview format. I want at least two full timed mock tests during the preparation period with detailed score feedback. Sessions twice a week, 2 hours each, at my Accra home or online.',
       budgetRange: [500, 1800],
     },
     {
@@ -217,7 +217,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'School annual awards ceremony photography',
-      description: 'A private secondary school in Kumasi is holding its annual speech and prize-giving day for approximately 300 students, parents, and staff. The event runs from 9am to approximately 3pm. I need a photographer to capture the ceremony comprehensively: the procession, award presentations, group photos of prize winners, candid audience moments, and formal staff group photographs. Minimum 200 edited images delivered within five business days. Images will be used in the school newsletter, website, and social media.',
+      description: 'A private secondary school in Kumasi is holding its annual speech and prize-giving day for approximately 300 students, parents, and staff. The event runs from 9am to approximately 3pm. I need a photographer to capture the whole ceremony. This includes the procession, award presentations, group photos of prize winners, candid audience moments, and formal staff group photographs. Minimum 200 edited images delivered within five business days. Images will be used in the school newsletter, website, and social media.',
       budgetRange: [700, 2500],
     },
     {
@@ -254,7 +254,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Post-renovation deep clean, five-bedroom house in Achimota',
-      description: 'A five-bedroom house has just completed a major renovation involving plastering, repainting, tiling, and extensive joinery work. There is construction dust on all surfaces, cement and paint droppings on tile floors, paint overspray on window frames, and building debris in the compound. I need a professional cleaning crew of at least four to do a systematic post-construction clean: dust removal from all surfaces, tile scrubbing, window and frame cleaning, compound sweeping and washing, and proper debris disposal. Approximately 320 square metres.',
+      description: 'A five-bedroom house has just completed a major renovation involving plastering, repainting, tiling, and extensive joinery work. There is construction dust on all surfaces, cement and paint droppings on tile floors, paint overspray on window frames, and building debris in the compound. I need a professional cleaning crew of at least four to do a systematic post-construction clean. This includes dust removal from all surfaces, tile scrubbing, window and frame cleaning, compound sweeping and washing, and proper debris disposal. Approximately 320 square metres.',
       budgetRange: [700, 2500],
     },
     {
@@ -269,7 +269,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Move-out deep clean for 4-bedroom house in Tema',
-      description: 'I am vacating a four-bedroom detached house in Tema Community 18 and need a comprehensive move-out clean to return the property to excellent condition. The job covers four bedrooms, two bathrooms, a guest toilet, the kitchen, open-plan living and dining area, a study, and the external compound. Thorough cleaning required throughout: kitchen behind appliances and inside all cupboards, bathrooms fully descaled including grout, ceiling fans and light fixtures cleaned, and all tile grout scrubbed throughout. Per-room breakdown plus a total package quote preferred.',
+      description: 'I am vacating a four-bedroom detached house in Tema Community 18 and need a comprehensive move-out clean to return the property to excellent condition. The job covers four bedrooms, two bathrooms, a guest toilet, the kitchen, open-plan living and dining area, a study, and the external compound. The whole house needs thorough cleaning. Please clean the kitchen behind appliances and inside all cupboards, descale the bathrooms, clean the ceiling fans and light fixtures, and scrub all tile grout. Per-room breakdown plus a total package quote preferred.',
       budgetRange: [450, 1700],
     },
     {
@@ -294,7 +294,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Post-party full clean for family home in Dansoman',
-      description: 'A private home in Dansoman hosted a 100-person birthday party last weekend and needs a full post-event clean. The outdoor compound, large living room, two bathrooms, and kitchen all need thorough attention: removal and disposal of all event rubbish, full floor washing throughout, bathroom sanitisation, kitchen cleaning, wiping of all furniture surfaces, and removal of all temporary decorations left behind. Work needs to be completed within one day. A team of at least four experienced cleaners is required. Cleaning materials must be brought by the team.',
+      description: 'A private home in Dansoman hosted a 100-person birthday party last weekend and needs a full post-event clean. The outdoor compound, large living room, two bathrooms, and kitchen all need thorough attention. The work includes removal and disposal of all event rubbish, full floor washing throughout, bathroom sanitisation, kitchen cleaning, wiping of all furniture surfaces, and removal of all temporary decorations left behind. Work needs to be completed within one day. A team of at least four experienced cleaners is required. Cleaning materials must be brought by the team.',
       budgetRange: [350, 1300],
     },
     {
@@ -311,7 +311,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Same-day parcel delivery across Greater Accra, 20 orders',
-      description: 'I operate a small online retail business and have an unusually high order volume to fulfil this Saturday: approximately 20 customer deliveries spread across Accra, Tema, and Spintex. I need one or two reliable riders with strong local knowledge who can pick up all parcels from my Dansoman dispatch point at 8am, follow an efficient route, collect a customer signature for each drop, send live status updates throughout the day, and return any failed deliveries by 6pm. All parcels are light clothing and cosmetics items under 3kg. Valid commercial licence required.',
+      description: 'I operate a small online retail business and have an unusually high order volume to fulfil this Saturday. There are approximately 20 customer deliveries spread across Accra, Tema, and Spintex. I need one or two reliable riders with strong local knowledge who can pick up all parcels from my Dansoman dispatch point at 8am, follow an efficient route, collect a customer signature for each drop, send live status updates throughout the day, and return any failed deliveries by 6pm. All parcels are light clothing and cosmetics items under 3kg. Valid commercial licence required.',
       budgetRange: [400, 1600],
     },
     {
@@ -373,7 +373,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Church anniversary flyer, banner, and programme booklet',
-      description: 'Our church is celebrating its 25th anniversary next month and needs professional graphic design for a complete set of printed event materials: an A5 event flyer for 1000 copies, a 2-metre pull-up roll-up banner design, a 16-page A5 programme booklet with full-colour cover, and digital versions for WhatsApp, Facebook, and Instagram story. Theme colours are royal blue and gold. We will provide all text content, high-resolution photos, and the church logo. The designer must deliver final CMYK print-ready files on time as the printer deadline is firm.',
+      description: 'Our church is celebrating its 25th anniversary next month and needs professional graphic design for a complete set of printed event materials. The set includes an A5 event flyer for 1000 copies, a 2-metre pull-up roll-up banner design, a 16-page A5 programme booklet with full-colour cover, and digital versions for WhatsApp, Facebook, and Instagram story. Theme colours are royal blue and gold. We will provide all text content, high-resolution photos, and the church logo. The designer must deliver final CMYK print-ready files on time as the printer deadline is firm.',
       budgetRange: [700, 2800],
     },
     {
@@ -423,7 +423,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Event programme and ticket design for comedy show',
-      description: 'I am organising a live comedy show in Accra for approximately 400 attendees and need two graphic design deliverables: a 4-page A5 event programme booklet and a professionally designed ticket in two tiers (standard and VIP). The programme should include a welcome message, performer bios, event schedule, and sponsor logos. The ticket design should include security features like a unique QR code zone, event branding, and clear tier differentiation. Both designs must be delivered print-ready within five working days. One revision round included per deliverable.',
+      description: 'I am organising a live comedy show in Accra for approximately 400 attendees and need two graphic designs. They are a 4-page A5 event programme booklet and a professionally designed ticket in two tiers (standard and VIP). The programme should include a welcome message, performer bios, event schedule, and sponsor logos. The ticket design should include security features like a unique QR code zone, event branding, and clear tier differentiation. Both designs must be delivered print-ready within five working days. One revision round included per deliverable.',
       budgetRange: [500, 1800],
     },
   ],
@@ -450,12 +450,12 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Funeral reception catering, 200 guests in Koforidua',
-      description: 'My family is organising a funeral reception in Koforidua following the burial ceremony of our patriarch. We expect approximately 200 guests and the reception runs from approximately 1pm to 5pm at an outdoor venue. We need full catering covering three traditional main dish options: fufu with light soup and goat meat, party jollof rice with fried chicken, and yam with kontomire palava sauce, plus a cold drinks station throughout. Serving staff of at least five required. The caterer handles all food setup, service for the full duration, and complete cleanup.',
+      description: 'My family is organising a funeral reception in Koforidua following the burial ceremony of our patriarch. We expect approximately 200 guests and the reception runs from approximately 1pm to 5pm at an outdoor venue. We need full catering covering three traditional main dish options. These are fufu with light soup and goat meat, party jollof rice with fried chicken, and yam with kontomire palava sauce, plus a cold drinks station throughout. Serving staff of at least five required. The caterer handles all food setup, service for the full duration, and complete cleanup.',
       budgetRange: [2000, 8000],
     },
     {
       title: 'Naming ceremony catering, 60 guests in Roman Ridge',
-      description: 'We are hosting a traditional naming ceremony for our newborn daughter at our home in Roman Ridge with approximately 60 family members and close friends. The morning event runs from 7am to approximately 1pm. I need a catering team to provide a traditional Ghanaian morning buffet appropriate for a naming ceremony: koko, koose, and bread for early arrivals, followed by waakye, fried yam and eggs, kelewele, and fresh fruit for the mid-morning buffet. Drinks to include fresh zobo, sobolo, and minerals. Minimum two serving staff plus the cook.',
+      description: 'We are hosting a traditional naming ceremony for our newborn daughter at our home in Roman Ridge with approximately 60 family members and close friends. The morning event runs from 7am to approximately 1pm. I need a catering team to provide a traditional Ghanaian morning buffet appropriate for a naming ceremony. Please serve koko, koose, and bread for early arrivals, followed by waakye, fried yam and eggs, kelewele, and fresh fruit for the mid-morning buffet. Drinks to include fresh zobo, sobolo, and minerals. Minimum two serving staff plus the cook.',
       budgetRange: [700, 2800],
     },
     {
@@ -470,7 +470,7 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Outdoor wedding reception full catering, 180 guests',
-      description: 'We are planning a traditional outdoor wedding reception for approximately 180 guests at a private compound in Kumasi. The event runs from 2pm to approximately 9pm. I need a professional catering team to provide a comprehensive full-service meal: a hot and cold starter display, a main course buffet with at least five Ghanaian and two continental options, a dessert table, and a non-alcoholic drinks station throughout. A minimum of six serving staff, full setup, and complete post-reception cleanup are required. Experience catering traditional Ghanaian weddings of this scale is essential.',
+      description: 'We are planning a traditional outdoor wedding reception for approximately 180 guests at a private compound in Kumasi. The event runs from 2pm to approximately 9pm. I need a professional catering team to provide a comprehensive full-service meal. It should include a hot and cold starter display, a main course buffet with at least five Ghanaian and two continental options, a dessert table, and a non-alcoholic drinks station throughout. A minimum of six serving staff, full setup, and complete post-reception cleanup are required. Experience catering traditional Ghanaian weddings of this scale is essential.',
       budgetRange: [2500, 9000],
     },
     {
@@ -480,12 +480,12 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Outdoor church harvest festival catering, 150 members',
-      description: 'Our church is holding its annual harvest festival outdoor gathering for approximately 150 church members on a Saturday afternoon. The event runs from 12pm to approximately 5pm. I need a professional catering team to provide a buffet lunch covering three main dish options: jollof rice with chicken, kenkey with fried fish and shito, and vegetable fried rice, plus a salad station, fresh fruit, kelewele, and a cold drinks station with minerals and sobolo. Staffing should include at least four serving staff. The caterer handles all preparation, service, and cleanup.',
+      description: 'Our church is holding its annual harvest festival outdoor gathering for approximately 150 church members on a Saturday afternoon. The event runs from 12pm to approximately 5pm. I need a professional catering team to provide a buffet lunch covering three main dish options. These are jollof rice with chicken, kenkey with fried fish and shito, and vegetable fried rice, plus a salad station, fresh fruit, kelewele, and a cold drinks station with minerals and sobolo. Staffing should include at least four serving staff. The caterer handles all preparation, service, and cleanup.',
       budgetRange: [1500, 5500],
     },
     {
       title: 'Pop-up food stall catering for trade fair, two days',
-      description: 'I am running a pop-up food stall at a two-day trade fair at the International Conference Centre in Accra and need an experienced Ghanaian food caterer to manage the stall operation for both days from 9am to 6pm. The stall will serve traditional Ghanaian lunch dishes: jollof rice and chicken, waakye, and kelewele with grilled tilapia, plus cold drinks. The caterer provides all food preparation, cooking equipment, serving staff, packaging materials, and manages the entire stall operation independently. I provide the stall space and brand materials only. Quote per day and for the two-day engagement.',
+      description: 'I am running a pop-up food stall at a two-day trade fair at the International Conference Centre in Accra and need an experienced Ghanaian food caterer to manage the stall operation for both days from 9am to 6pm. The stall will serve traditional Ghanaian lunch dishes. These are jollof rice and chicken, waakye, and kelewele with grilled tilapia, plus cold drinks. The caterer provides all food preparation, cooking equipment, serving staff, packaging materials, and manages the entire stall operation independently. I provide the stall space and brand materials only. Quote per day and for the two-day engagement.',
       budgetRange: [800, 3000],
     },
   ],
@@ -497,12 +497,12 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Malware removal and antivirus setup for 8 office laptops',
-      description: 'A small NGO office has eight staff laptops in poor health: several running unusually slowly, some with persistent pop-ups, two with print connectivity issues, and at least one with adware installed. I need a qualified IT technician to work through all eight laptops: full malware scans and removal of all threats, uninstalling unnecessary software, updating operating systems and drivers, installing and configuring a business-grade antivirus solution, setting up automated backup routines, and verifying internet and printer connectivity on each machine before sign-off.',
+      description: 'A small NGO office has eight staff laptops in poor health. Several run unusually slowly, some have persistent pop-ups, two have print connectivity issues, and at least one has adware installed. I need a qualified IT technician to work through all eight laptops. The work includes full malware scans and removal of all threats, uninstalling unnecessary software, updating operating systems and drivers, installing and configuring a business-grade antivirus solution, setting up automated backup routines, and verifying internet and printer connectivity on each machine before sign-off.',
       budgetRange: [600, 2000],
     },
     {
       title: '5-page business website for Accra SME on WordPress',
-      description: 'I run a construction materials supply business and currently have no website. I need a clean, professional five-page website built on WordPress so I can manage content myself after handover. The five pages are: Home with a hero banner, About Us, Services listing our main product categories, a Gallery showing recent project photos, and a Contact page with a submission form and embedded Google Map. The design must be fully mobile-responsive, fast-loading, and consistent with my brand colours. The designer provides a training session and all login credentials at handover.',
+      description: 'I run a construction materials supply business and currently have no website. I need a clean, professional five-page website built on WordPress so I can manage content myself after handover. The five pages are Home with a hero banner, About Us, Services listing our main product categories, a Gallery showing recent project photos, and a Contact page with a submission form and embedded Google Map. The design must be fully mobile-responsive, fast-loading, and consistent with my brand colours. The designer provides a training session and all login credentials at handover.',
       budgetRange: [900, 3500],
     },
     {
@@ -537,12 +537,12 @@ const CATEGORY_TEMPLATES = {
     },
     {
       title: 'Software developer for simple inventory management app',
-      description: 'I run a spare parts shop in Kumasi and need a simple desktop or web-based inventory management application built from scratch. Core features required: add and update product records with name, category, quantity, unit cost, and selling price; record stock-in and stock-out transactions; flag items with low stock; and generate a simple daily sales summary and monthly inventory valuation report as printable PDFs. The application should be straightforward for a non-technical staff member to use. I need a developer who can deliver a working tested application within four weeks of project kickoff.',
+      description: 'I run a spare parts shop in Kumasi and need a simple desktop or web-based inventory management application built from scratch. The app should add and update product records with name, category, quantity, unit cost, and selling price. It should record stock-in and stock-out transactions and flag items with low stock. It should also generate a simple daily sales summary and monthly inventory valuation report as printable PDFs. The application should be straightforward for a non-technical staff member to use. I need a developer who can deliver a working tested application within four weeks of project kickoff.',
       budgetRange: [800, 3000],
     },
     {
       title: 'Repair and upgrade school computer lab, 20 desktops',
-      description: 'A private secondary school in Tamale has a 20-workstation computer lab that has not been maintained for two years. At least 12 machines have hardware or software faults: slow boot times, overheating, cracked keyboards and mice, and outdated operating systems. I need a qualified IT technician to assess all 20 machines, replace faulty hardware components, install updated software including Windows 10, a browser, and basic productivity suite, configure the lab network connection and shared printer, and deliver a condition report for each machine. Machines must be left fully functional and clean for student use.',
+      description: 'A private secondary school in Tamale has a 20-workstation computer lab that has not been maintained for two years. At least 12 machines have hardware or software faults. These include slow boot times, overheating, cracked keyboards and mice, and outdated operating systems. I need a qualified IT technician to assess all 20 machines, replace faulty hardware components, install updated software including Windows 10, a browser, and basic productivity suite, configure the lab network connection and shared printer, and deliver a condition report for each machine. Machines must be left fully functional and clean for student use.',
       budgetRange: [800, 3000],
     },
     {
@@ -988,7 +988,7 @@ async function createUsers() {
     name: 'Demo Client',
     roles: ['buyer'],
     verified: true,
-    seller_profile: { bio: 'Demo client account. Try the marketplace as a client — post jobs and review bids.' },
+    seller_profile: { bio: 'Demo client account. Try the marketplace as a client. Post jobs and review bids.' },
   });
   await demoBuyer.save();
   buyers.push(demoBuyer);
@@ -1000,7 +1000,7 @@ async function createUsers() {
     roles: ['seller'],
     verified: true,
     seller_profile: {
-      bio: 'Demo provider account. Try the marketplace as a service provider — browse jobs and place bids.',
+      bio: 'Demo provider account. Try the marketplace as a service provider. Browse jobs and place bids.',
       hourly_rate: 80,
       portfolio_url: 'https://portfolio.brafom.gh/demo-provider',
       skills: ['Home Repairs', 'General Maintenance', 'Cleaning', 'IT Support'],

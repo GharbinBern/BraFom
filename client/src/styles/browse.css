@@ -1,0 +1,12 @@
+.browse { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; align-items: start; padding: 40px var(--side) 56px; }
+.browse > section > .btn { margin-top: 24px; }
+.filters fieldset { margin-bottom: 20px; }
+.filter-toggle, .filters-done { display: none; }
+@media (max-width: 1000px) {
+  .browse { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 22px; }
+  .filter-toggle { display: inline-flex; }
+  .filters { display: none; padding-bottom: 20px; border-bottom: 3px solid var(--ink); }
+  .filters.is-open { display: block; }
+  .filters-done { display: inline-flex; width: 100%; }
+  .browse .job-row-text { display: none; }
+}

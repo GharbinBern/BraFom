@@ -122,7 +122,7 @@ router.post('/', authMiddleware, [
       const raw = value[field];
       const safe = String(raw ?? '').trim();
       if (!safe) {
-        throw new Error(`Missing intake field: ${field}`);
+        throw new Error(`Please fill in the ${field.replaceAll('_', ' ')}`);
       }
     }
 
@@ -590,11 +590,11 @@ router.post('/:id/escrow/deposit', authMiddleware, async (req, res, next) => {
 
     const participant = await resolveParticipantContext(job, req.userId);
     if (!participant.isBuyer) {
-      return res.status(403).json({ error: 'Only buyer can deposit escrow' });
+      return res.status(403).json({ error: 'Only the client can record the simulated payment' });
     }
 
     if (job.workflow_stage !== 'escrow') {
-      return res.status(400).json({ error: 'Escrow deposit is not available in this stage' });
+      return res.status(400).json({ error: 'The simulated payment is not available in this stage' });
     }
 
     const now = new Date();
@@ -631,7 +631,7 @@ router.post('/:id/work/start', authMiddleware, async (req, res, next) => {
     }
 
     if (!job.escrow_deposited_at) {
-      return res.status(400).json({ error: 'Escrow must be funded before work starts' });
+      return res.status(400).json({ error: 'The simulated payment must be recorded before work starts' });
     }
 
     job.work_started_at = job.work_started_at || new Date();
@@ -787,7 +787,7 @@ router.post('/:id/review/request-revision', authMiddleware, [
 
     const reason = req.body.reason?.trim();
     if (reason) {
-      job.progress_updates.push({ message: `Revision requested: ${reason}`, createdAt: new Date() });
+      job.progress_updates.push({ message: `The client asked for a correction. ${reason}`, createdAt: new Date() });
     }
 
     job.revision_rounds_used += 1;

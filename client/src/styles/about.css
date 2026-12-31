@@ -1,0 +1,6 @@
+.about { max-width: calc(760px + 2 * var(--side)); font-size: 19px; line-height: 1.6; }
+.about h2 { margin: 44px 0 12px; }
+.about h2:first-child { margin-top: 0; }
+.about p + p, .about ul + p { margin-top: 14px; }
+.about ol, .about ul { padding-left: 1.3em; }
+.about li { margin-top: 10px; }

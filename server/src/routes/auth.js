@@ -13,6 +13,9 @@ const router = express.Router();
 
 export const DEMO_EMAILS = ['demo.buyer@brafom.gh', 'demo.seller@brafom.gh'];
 
+// Accounts made by the seed script. Their profiles are labelled as samples.
+const isSampleEmail = (email = '') => DEMO_EMAILS.includes(email) || email.endsWith('@example.com');
+
 // Register
 router.post('/register', [
   body('email').isEmail(),
@@ -234,7 +237,7 @@ router.get('/users/:userId', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid user id' });
     }
 
-    const user = await User.findById(req.params.userId).select('-password -email -phone');
+    const user = await User.findById(req.params.userId).select('-password -phone');
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -302,8 +305,12 @@ router.get('/users/:userId', async (req, res, next) => {
       weekly_availability: providerProfile?.weekly_availability?.length ? providerProfile.weekly_availability : [],
     };
 
+    // The email decides the sample label and is never sent
+    const { email, ...publicUser } = user.toObject();
+
     res.json({
-      user: user.toObject(),
+      user: publicUser,
+      is_sample: isSampleEmail(email),
       completedJobs,
       categoriesServed,
       reviews,

@@ -1,0 +1,12 @@
+.post { max-width: 1040px; }
+.post > section { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 12px 32px; padding: 28px 0 16px; border-top: 3px solid var(--ink); }
+.post h2 { font-size: 30px; }
+.category-choice { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.category-choice legend { float: left; width: 100%; margin: 0; }
+.category-choice input { position: absolute; opacity: 0; }
+.category-choice span { display: flex; align-items: center; min-height: 46px; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 4px; font-weight: 600; cursor: pointer; }
+.category-choice :checked + span { background: var(--yellow); }
+.category-choice :focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 760px) {
+  .post > section { grid-template-columns: minmax(0, 1fr); }
+}

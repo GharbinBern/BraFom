@@ -1,87 +1,71 @@
-import { useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import Navbar from './components/Navbar'
-import LoginPage from './pages/Login'
-import RegisterPage from './pages/Register'
-import HomePage from './pages/Home'
+import AboutPage from './pages/About'
 import BrowsePage from './pages/Browse'
-import JobDetailPage from './pages/Job'
+import DashboardPage from './pages/Dashboard'
+import HomePage from './pages/Home'
+import JobPage from './pages/Job'
+import LoginPage from './pages/Login'
+import NotificationsPage from './pages/Notifications'
 import PostJobPage from './pages/PostJob'
 import ProviderProfilePage from './pages/ProviderProfile'
-import DashboardPage from './pages/Dashboard'
+import RegisterPage from './pages/Register'
 import SettingsPage from './pages/Settings'
-import NotificationsPage from './pages/Notifications'
-import { useAuthStore, useNotificationsStore, usePreferencesStore } from './store'
+import { useAuthStore, useNotificationsStore } from './store'
 
-import styles from './styles'
-
-function AppContent() {
+function SignedIn({ children }) {
   const { isAuthenticated } = useAuthStore()
-
-  return (
-    <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/post-job" element={isAuthenticated ? <PostJobPage /> : <Navigate to="/login" />} />
-      <Route path="/browse" element={<BrowsePage />} />
-      <Route path="/jobs/:id" element={<JobDetailPage />} />
-      <Route path="/providers/:userId" element={<ProviderProfilePage />} />
-      <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" /> : <LoginPage />} />
-      <Route path="/register" element={isAuthenticated ? <Navigate to="/dashboard" /> : <RegisterPage />} />
-      <Route path="/dashboard" element={isAuthenticated ? <DashboardPage /> : <Navigate to="/login" />} />
-      <Route path="/notifications" element={isAuthenticated ? <NotificationsPage /> : <Navigate to="/login" />} />
-      <Route path="/profile" element={isAuthenticated ? <SettingsPage /> : <Navigate to="/login" />} />
-      <Route path="/settings" element={<Navigate to="/profile" replace />} />
-      <Route path="*" element={<Navigate to="/" />} />
-    </Routes>
-  )
+  const location = useLocation()
+  return isAuthenticated ? children : <Navigate to="/login" replace state={{ from: location.pathname }} />
 }
 
-function App() {
+// After signing in, go back to the page that asked for it
+function SignedOut({ children }) {
+  const { isAuthenticated } = useAuthStore()
+  const location = useLocation()
+  return isAuthenticated ? <Navigate to={location.state?.from || '/dashboard'} replace /> : children
+}
+
+// New pages start at the top, or at the section named in the link
+function ScrollToPlace() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
+  return null
+}
+
+export default function App() {
   const { isAuthenticated, user } = useAuthStore()
-  const theme = usePreferencesStore((state) => state.theme)
-  const refreshNotifications = useNotificationsStore((state) => state.refreshNotifications)
+  const refresh = useNotificationsStore((state) => state.refresh)
+  const userId = user?._id
 
   useEffect(() => {
-    document.body.removeAttribute('data-theme')
-  }, [])
-
-  useEffect(() => {
-    if (!isAuthenticated || !user) return
-    refreshNotifications(user).catch(() => {})
-  }, [isAuthenticated, user, refreshNotifications])
+    if (isAuthenticated && userId) refresh(userId).catch(() => {})
+  }, [isAuthenticated, userId, refresh])
 
   return (
-    <>
-      <style>{styles}</style>
-      <BrowserRouter>
-        <div className="app">
-          <Navbar />
-          <AppContent />
-        </div>
-        <Toaster
-          position="bottom-right"
-          toastOptions={{
-            style: {
-              background: '#1e1e1e',
-              color: '#d4d0c8',
-              fontSize: '13px',
-              borderRadius: '8px',
-              padding: '10px 14px',
-              boxShadow: '0 2px 12px rgba(0,0,0,0.35)',
-              border: '1px solid #2e2e2e',
-            },
-            success: {
-              iconTheme: { primary: '#6aad6a', secondary: '#1e1e1e' },
-            },
-            error: {
-              iconTheme: { primary: '#b85c5c', secondary: '#1e1e1e' },
-            },
-          }}
-        />
-      </BrowserRouter>
-    </>
+    <BrowserRouter>
+      <ScrollToPlace />
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/browse" element={<BrowsePage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/jobs/:id" element={<JobPage />} />
+        <Route path="/providers/:userId" element={<ProviderProfilePage />} />
+        <Route path="/login" element={<SignedOut><LoginPage /></SignedOut>} />
+        <Route path="/register" element={<SignedOut><RegisterPage /></SignedOut>} />
+        <Route path="/post-job" element={<SignedIn><PostJobPage /></SignedIn>} />
+        <Route path="/dashboard" element={<SignedIn><DashboardPage /></SignedIn>} />
+        <Route path="/notifications" element={<SignedIn><NotificationsPage /></SignedIn>} />
+        <Route path="/profile" element={<SignedIn><SettingsPage /></SignedIn>} />
+        <Route path="/settings" element={<Navigate to="/profile" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <Toaster position="bottom-center" toastOptions={{ className: 'toast', icon: null, duration: 4000 }} />
+    </BrowserRouter>
   )
 }
-
-export default App

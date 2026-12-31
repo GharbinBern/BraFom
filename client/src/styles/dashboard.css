@@ -1,0 +1,7 @@
+.group + .group, .total + .group { margin-top: 44px; }
+.group h2 { margin-bottom: 14px; font-size: 30px; }
+.group > .empty { border-top: 3px solid var(--ink); }
+.total { padding: 16px 0; font-size: 18px; }
+.role-switch { display: flex; }
+.role-switch button { min-height: 46px; padding: 0 20px; border: 2px solid var(--white); background: var(--teal); color: var(--white); font-weight: 700; }
+.role-switch [aria-pressed=true] { background: var(--white); color: var(--teal); }
