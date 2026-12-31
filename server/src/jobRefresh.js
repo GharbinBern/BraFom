@@ -2,7 +2,7 @@ import Job from './models/Job.js';
 import Bid from './models/Bid.js';
 import User from './models/User.js';
 import { sampleIntakeDetails } from './sampleJobDetails.js';
-import { sampleBidProposal } from './sampleBids.js';
+import { MOST_SAMPLE_BIDS, sampleBidAmount, sampleBidProposals, sampleTopPrice } from './sampleBids.js';
 
 const MIN_OPEN_JOBS = 15;
 
@@ -13,9 +13,9 @@ const CATEGORIES = [
 
 export const CATEGORY_TEMPLATES = {
   'Home Repairs': [
-    { title: 'Repair leaking polytank and replace float valve', description: 'The 5,000-litre overhead polytank has been dripping for three weeks and developed a visible crack near the base fitting. The float valve no longer shuts off flow properly, so the overflow pipe runs all night. I need a qualified plumber to inspect the tank, replace the float valve with a quality brass unit, seal the crack with polytank repair compound, check all inlet and outlet pipework, and do a pressure test before handoff. All materials should be included in the quote. Work must be completed within two working days.', budgetRange: [280, 950] },
+    { title: 'Repair leaking polytank and replace float valve', description: 'The 5,000-litre overhead polytank has been dripping for three weeks and developed a visible crack near the base fitting. The float valve no longer shuts off flow properly, so the overflow pipe runs all night. I need a qualified plumber to inspect the tank, replace the float valve with a quality brass unit, seal the crack with polytank repair compound, check all inlet and outlet pipework, and do a pressure test before handoff. All materials should be included in the quote. Work must be completed within two working days.', budgetRange: [300, 950] },
     { title: 'Replaster cracked bedroom walls and repaint', description: 'Two bedroom walls have developed hairline and structural cracks from building settlement. The master bedroom has three cracks about 1.5 metres long running from window corners. The second bedroom has minor surface cracks near the cornice. I need a skilled tradesman to chip out all damaged sections, apply bonding agent, replaster to a smooth finish, sand back, prime, and apply two coats of Dulux emulsion in the existing off-white shade. The house is occupied so dustsheets and careful cleanup are essential.', budgetRange: [450, 1600] },
-    { title: 'Full service of split AC unit, cooling performance reduced', description: 'A 1.5-tonne Midea inverter split AC has been running two years and cooling has dropped noticeably over the past month. The unit blows slightly warm air during peak afternoon hours and the outdoor compressor sounds louder than usual. I need a certified technician to do a full diagnostic, deep clean the indoor and outdoor coils, check and top up refrigerant as needed, inspect all electrical connections and capacitors, and test the unit under load for at least 30 minutes. A written service report is required before payment.', budgetRange: [320, 1200] },
+    { title: 'Full service of split AC unit, cooling performance reduced', description: 'A 1.5-tonne Midea inverter split AC has been running two years and cooling has dropped noticeably over the past month. The unit blows slightly warm air during peak afternoon hours and the outdoor compressor sounds louder than usual. I need a certified technician to do a full diagnostic, deep clean the indoor and outdoor coils, check and top up refrigerant as needed, inspect all electrical connections and capacitors, and test the unit under load for at least 30 minutes. A written service report is required before payment.', budgetRange: [350, 1200] },
     { title: 'Fabricate and install burglar bars on six windows', description: 'A ground-floor apartment needs iron burglar bars on six windows and a steel security grill on the back utility door. The windows are wooden-frame louvre type approximately 90cm by 120cm each. I need a metalwork fabricator to measure all openings on site, fabricate bars using at least 16mm round iron rods with welded cross bracing at 30cm intervals, and install all pieces securely using rawlbolts. Finish should be black hammered paint over anti-rust red oxide primer. Include all materials, fabrication, and installation.', budgetRange: [900, 3000] },
     { title: 'Fix roof leak above master bedroom during rainy season', description: 'The corrugated iron roof above the master bedroom and adjacent bathroom leaks during heavy rain. There are two clear entry points visible from outside where the roofing sheets have lifted slightly at the ridge and where a flashing has corroded away. I need an experienced roofing technician to access the roof safely, identify all leak points, replace corroded flashings, reseat lifted roofing sheets, seal all ridge and hip joints with appropriate roofing sealant, and test with water before leaving the site. Please include materials and confirm your safety equipment is in good order.', budgetRange: [400, 1500] },
   ],
@@ -36,7 +36,7 @@ export const CATEGORY_TEMPLATES = {
     { title: 'Move-out deep clean for 4-bedroom house in Tema', description: 'I am vacating a four-bedroom detached house in Tema Community 18 and need a comprehensive move-out clean to return the property to excellent condition. The job covers four bedrooms, two bathrooms, a guest toilet, the kitchen, open-plan living and dining area, a study, and the external compound. The whole house needs thorough cleaning. Please clean the kitchen behind appliances and inside all cupboards, descale the bathrooms, clean the ceiling fans and light fixtures, and scrub all tile grout.', budgetRange: [450, 1700] },
   ],
   Delivery: [
-    { title: 'Full house removal from Tema to Adenta, one day', description: 'I am relocating from a three-bedroom house in Tema Community 18 to a house in Adenta and need a professional moving service for a full household. Items include a king-size bed, two single beds, wardrobes, a dining table with six chairs, a three-piece sofa set, a 450-litre refrigerator, a washing machine, a 65-inch television, and approximately 25 packed boxes. I need a covered truck of at least five tonnes with three experienced handlers who can wrap fragile items, dismantle and reassemble all bed frames, and complete the move in one day.', budgetRange: [600, 2500] },
+    { title: 'Full house removal from Tema to Adenta, one day', description: 'I am relocating from a three-bedroom house in Tema Community 18 to a house in Adenta and need a professional moving service for a full household. Items include a king-size bed, two single beds, wardrobes, a dining table with six chairs, a three-piece sofa set, a 450-litre refrigerator, a washing machine, a 65-inch television, and approximately 25 packed boxes. I need a covered truck of at least five tonnes with three experienced handlers who can wrap fragile items, dismantle and reassemble all bed frames, and complete the move in one day.', budgetRange: [1800, 3200] },
     { title: 'Inter-city cargo delivery, Accra to Kumasi by Thursday', description: 'I have a time-sensitive consignment of trade show merchandise that must be delivered to a hotel in Kumasi by 10am on Thursday for a product launch. The goods comprise four roll-up banners in carry cases, ten medium boxes of promotional items weighing approximately 80kg total, and two folding display stands. I need a contact with a covered vehicle making the Accra-to-Kumasi run Wednesday evening or very early Thursday. I require a signed waybill on collection, WhatsApp confirmation of delivery, and a photo of the goods at the destination.', budgetRange: [550, 2000] },
     { title: 'Office relocation across Accra, full equipment move', description: 'Our company is relocating from Tesano to a new office in Airport Residential. We have 15 workstations including monitors, CPUs, and peripherals, a large conference table, 20 chairs, two filing cabinets, a server rack, a large-format printer, and approximately 30 boxes of documents. I need a professional office moving company with appropriate vehicle and at least four experienced handlers who can disconnect, move, and reconnect all IT equipment carefully. Move must be completed over a Saturday to minimise business disruption.', budgetRange: [700, 2800] },
   ],
@@ -130,7 +130,7 @@ async function createFreshJobs(needed, { ownerId, closed = false } = {}) {
     const category = CATEGORIES[i % CATEGORIES.length];
     const templates = CATEGORY_TEMPLATES[category] || [];
     const template = randomFrom(templates);
-    const budget = randomInt(template.budgetRange[0], template.budgetRange[1]);
+    const budget = sampleTopPrice(template.budgetRange);
     const deadline = closed ? new Date(now - 60 * 60 * 1000) : freshDeadline();
 
     jobDocs.push({
@@ -157,18 +157,19 @@ async function createFreshJobs(needed, { ownerId, closed = false } = {}) {
   // Add bids from sellers for each new job
   const bidDocs = [];
   for (const job of inserted) {
-    const sellerCount = randomInt(4, Math.min(7, sellers.length));
+    const sellerCount = randomInt(4, Math.min(MOST_SAMPLE_BIDS, sellers.length));
     const chosen = [...sellers].sort(() => Math.random() - 0.5).slice(0, sellerCount);
 
-    for (const seller of chosen) {
-      const pct = 0.72 + Math.random() * 0.21;
-      const amount = Math.max(80, Math.round(Number(job.budget) * pct));
+    const proposals = sampleBidProposals(job.title, chosen.length);
+
+    for (const [i, seller] of chosen.entries()) {
+      const amount = sampleBidAmount(job.budget);
       bidDocs.push({
         job_id: job._id,
         seller_id: seller._id,
         amount,
         note: `Experienced ${job.category.toLowerCase()} provider. My quote of GH₵ ${amount.toLocaleString()} covers all agreed deliverables as described.`,
-        proposal: sampleBidProposal(job.title),
+        proposal: proposals[i],
         sealed: true,
         status: 'pending',
         createdAt: new Date(),

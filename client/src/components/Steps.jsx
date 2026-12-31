@@ -15,7 +15,7 @@ export default function Steps({ job }) {
     current === 1 ? `Bids open ${shortDay(job.deadline)}` : `${count(job.bids_count || 0, 'bid')} opened ${shortDay(job.deadline)}`,
     current > 2 ? 'Provider chosen' : 'Choose a provider',
     'Work done',
-    'Pay, simulated',
+    'Release payment, simulated',
   ]
 
   return (

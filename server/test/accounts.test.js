@@ -50,6 +50,7 @@ test('a job goes from bids to a finished, simulated payment in order', async () 
   assert.equal(sent.status, 200, JSON.stringify(sent.data));
   assert.equal((await as(client, 'POST', '/review/approve')).status, 200);
   assert.equal((await Job.findById(job._id)).status, 'completed');
+  assert.equal((await User.findById(provider.id)).total_jobs_completed, 1);
 });
 
 test('the demo client always has open jobs and one with bids to compare', async () => {

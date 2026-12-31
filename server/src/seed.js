@@ -7,7 +7,7 @@ import Bid from './models/Bid.js';
 import Review from './models/Review.js';
 import ProviderProfile from './models/Provider.js';
 import { sampleIntakeDetails } from './sampleJobDetails.js';
-import { sampleBidProposal } from './sampleBids.js';
+import { MOST_SAMPLE_BIDS, sampleBidAmount, sampleBidProposals, sampleTopPrice } from './sampleBids.js';
 
 dotenv.config();
 
@@ -59,7 +59,7 @@ const CATEGORY_TEMPLATES = {
     {
       title: 'Repair leaking polytank and replace float valve',
       description: 'The 5,000-litre overhead polytank has been dripping for three weeks and developed a visible crack near the base fitting. The float valve no longer shuts off flow properly, so the overflow pipe runs all night. I need a qualified plumber to inspect the tank, replace the float valve with a quality brass unit, seal the crack with polytank repair compound, check all inlet and outlet pipework, and do a pressure test before handoff. All materials should be included in the quote. Work must be completed within two working days.',
-      budgetRange: [280, 950],
+      budgetRange: [300, 950],
     },
     {
       title: 'Replaster cracked bedroom walls and repaint',
@@ -69,7 +69,7 @@ const CATEGORY_TEMPLATES = {
     {
       title: 'Full service of split AC unit, cooling performance reduced',
       description: 'A 1.5-tonne Midea inverter split AC has been running two years and cooling has dropped noticeably over the past month. The unit blows slightly warm air during peak afternoon hours and the outdoor compressor sounds louder than usual. I need a certified technician to do a full diagnostic, deep clean the indoor and outdoor coils, check and top up refrigerant as needed, inspect all electrical connections and capacitors, and test the unit under load for at least 30 minutes. A written service report is required before payment.',
-      budgetRange: [320, 1200],
+      budgetRange: [350, 1200],
     },
     {
       title: 'Replace water-damaged POP ceiling across two rooms',
@@ -307,7 +307,7 @@ const CATEGORY_TEMPLATES = {
     {
       title: 'Full house removal from Tema to Adenta, one day',
       description: 'I am relocating from a three-bedroom house in Tema Community 18 to a house in Adenta and need a professional moving service for a full household. Items include a king-size bed, two single beds, wardrobes, a dining table with six chairs, a three-piece sofa set, a 450-litre refrigerator, a washing machine, a 65-inch television, and approximately 25 packed boxes. I need a covered truck of at least five tonnes with three experienced handlers who can wrap fragile items, dismantle and reassemble all bed frames, and complete the move in one day.',
-      budgetRange: [600, 2500],
+      budgetRange: [1800, 3200],
     },
     {
       title: 'Same-day parcel delivery across Greater Accra, 20 orders',
@@ -342,7 +342,7 @@ const CATEGORY_TEMPLATES = {
     {
       title: 'Motorcycle courier for urgent document delivery, same day',
       description: 'I need a reliable, fast, and professional motorcycle courier for same-day urgent document delivery within Accra. The job involves picking up a sealed document package from our office in Osu and delivering it to a law firm in Cantonments by 2pm, then picking up a signed return document and bringing it back to our Osu office by 4pm. The courier must have a smartphone for real-time communication, sign a simple chain of custody form at each collection, and be prepared to provide a delivery photo at both drop-off points. Same-day rate inclusive of fuel.',
-      budgetRange: [80, 300],
+      budgetRange: [100, 300],
     },
     {
       title: 'Furniture delivery from warehouse to client homes, 5 orders',
@@ -779,10 +779,10 @@ const BUYER_BIOS = [
   'Retired civil servant in Ashaiman who values honest, skilled professionals for home repairs and personal services.',
   'Corporate HR manager sourcing training, catering, photography, and IT services for a mid-size company in Accra.',
   'Import business owner in Takoradi who needs reliable delivery, IT, and design services on a recurring basis.',
-  'Homeowner in Madina carrying out a full renovation and sourcing multiple skilled tradespeople through BidDown.',
+  'Homeowner in Madina carrying out a full renovation and sourcing multiple skilled tradespeople through BraFom.',
   'Chef and food entrepreneur in Cape Coast looking for packaging design, delivery, and IT support for a growing brand.',
   'Teacher and parent in Achimota who hires tutors, cleaners, and home repair professionals through the platform.',
-  'Young couple in Bantama, Kumasi, regularly using BidDown to find trusted local service providers for their new home.',
+  'Young couple in Bantama, Kumasi, regularly using BraFom to find trusted local service providers for their new home.',
 ];
 
 const CATEGORY_BIOS = {
@@ -1072,7 +1072,7 @@ function createJobDocs(buyers) {
 
       const owner = randomFrom(buyers);
       const template = templates[i % templates.length];
-      const budget = randomInt(template.budgetRange[0], template.budgetRange[1]);
+      const budget = sampleTopPrice(template.budgetRange);
 
       const baseDays = shuffledBands[bandIndex];
       bandIndex += 1;
@@ -1110,20 +1110,20 @@ async function createBidsAndFinalizeJobs(jobs, sellers, sellerCategoryMap) {
   for (const job of jobs) {
     const eligible = sellers.filter((s) => (sellerCategoryMap.get(String(s._id)) || []).includes(job.category));
     const pool = eligible.length >= 5 ? eligible : sellers;
-    const sellerCountForJob = randomInt(6, Math.min(9, pool.length));
+    const sellerCountForJob = randomInt(5, Math.min(MOST_SAMPLE_BIDS, pool.length));
     const chosenSellers = pickUnique(pool, sellerCountForJob);
 
-    for (const seller of chosenSellers) {
-      // Bids land between 72 and 93% of the budget ceiling: competitive but realistic
-      const pct = 0.72 + Math.random() * 0.21;
-      const amount = Math.max(80, Math.round(Number(job.budget) * pct));
+    const proposals = sampleBidProposals(job.title, chosenSellers.length);
+
+    for (const [i, seller] of chosenSellers.entries()) {
+      const amount = sampleBidAmount(job.budget);
 
       bidsToInsert.push({
         job_id: job._id,
         seller_id: seller._id,
         amount,
         note: `Experienced ${job.category.toLowerCase()} provider. My quote of GH\u00a2 ${amount.toLocaleString()} covers all agreed deliverables as described.`,
-        proposal: sampleBidProposal(job.title),
+        proposal: proposals[i],
         sealed: true,
         status: 'pending',
         createdAt: new Date(),

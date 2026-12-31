@@ -1,14 +1,15 @@
 // The answers a client would have given for each sample job, by job title.
 // They are written out, not picked at random, so that they agree with the
-// title and description. Cleaning jobs have no extra answers.
+// title and description. Every job has a place.
 
 const repair = (issue_type, location, access_window) => ({ location, issue_type, access_window });
-const tutoring = (subject, level, sessions) => ({ subject, level, sessions_per_week: String(sessions) });
-const shoot = (shoot_type, deliverables) => ({ shoot_type, deliverables });
+const tutoring = (location, subject, level, sessions) => ({ location, subject, level, sessions_per_week: String(sessions) });
+const shoot = (location, shoot_type, deliverables) => ({ location, shoot_type, deliverables });
 const delivery = (load_type, pickup_location, dropoff_location) => ({ pickup_location, dropoff_location, load_type });
-const design = (asset_type, quantity, print_deadline) => ({ asset_type, quantity, print_deadline });
+const design = (location, asset_type, quantity, print_deadline) => ({ location, asset_type, quantity, print_deadline });
 const catering = (event_type, guests, location) => ({ guest_count: String(guests), event_type, location });
 const tech = (service_type, location, timeline) => ({ service_type, location, timeline });
+const cleaning = (location, property_size, frequency, supplies_provided = 'The provider') => ({ location, property_size, frequency, supplies_provided });
 
 const DETAILS = {
   // Home Repairs
@@ -26,32 +27,46 @@ const DETAILS = {
   'Install 2,000-litre underground water storage tank': repair('Plumbing', 'Tema Community 7', 'Weekdays 8am to 5pm'),
 
   // Tutoring
-  'WASSCE elective maths intensive, series and calculus': tutoring('Elective Mathematics', 'SHS 3', 2),
-  'JHS Science and Mathematics coaching, three evenings weekly': tutoring('Integrated Science and Core Mathematics', 'JHS 2', 3),
-  'Python and data analysis coaching for working professional': tutoring('Python and data analysis', 'Adult beginner', 2),
-  'Primary school reading and comprehension support, Grade 4': tutoring('English reading and writing', 'Primary, Grade 4', 2),
-  'University economics tutoring, Stata and regression analysis': tutoring('Economics and statistics', 'University, second year', 2),
-  'French conversation lessons for adult beginner': tutoring('French', 'Adult beginner', 2),
-  'BECE full preparation, all core subjects, Kumasi': tutoring('English, Maths and Social Studies', 'JHS 3', 4),
-  'SHS 2 accounting and business management coaching': tutoring('Accounting and Business Management', 'SHS 2', 2),
-  'After-school STEM support for two primary school children': tutoring('Maths and basic science', 'Primary, Grades 3 and 5', 3),
-  'Corporate presentation and public speaking coaching': tutoring('Public speaking', 'Adult professional', 1),
-  'IELTS preparation intensive, target band 7.0': tutoring('IELTS Academic', 'Adult', 2),
-  'Senior high school physics coaching, mechanics and waves': tutoring('Physics', 'SHS 3', 3),
+  'WASSCE elective maths intensive, series and calculus': tutoring('Achimota, Accra', 'Elective Mathematics', 'SHS 3', 2),
+  'JHS Science and Mathematics coaching, three evenings weekly': tutoring('Dansoman, Accra', 'Integrated Science and Core Mathematics', 'JHS 2', 3),
+  'Python and data analysis coaching for working professional': tutoring('East Legon, Accra', 'Python and data analysis', 'Adult beginner', 2),
+  'Primary school reading and comprehension support, Grade 4': tutoring('Labone, Accra', 'English reading and writing', 'Primary, Grade 4', 2),
+  'University economics tutoring, Stata and regression analysis': tutoring('KNUST Area, Kumasi', 'Economics and statistics', 'University, second year', 2),
+  'French conversation lessons for adult beginner': tutoring('Osu, Accra', 'French', 'Adult beginner', 2),
+  'BECE full preparation, all core subjects, Kumasi': tutoring('Bantama, Kumasi', 'English, Maths and Social Studies', 'JHS 3', 4),
+  'SHS 2 accounting and business management coaching': tutoring('East Legon, Accra', 'Accounting and Business Management', 'SHS 2', 2),
+  'After-school STEM support for two primary school children': tutoring('Tema Community 7', 'Maths and basic science', 'Primary, Grades 3 and 5', 3),
+  'Corporate presentation and public speaking coaching': tutoring('Cantonments, Accra', 'Public speaking', 'Adult professional', 1),
+  'IELTS preparation intensive, target band 7.0': tutoring('Haatso, Accra', 'IELTS Academic', 'Adult', 2),
+  'Senior high school physics coaching, mechanics and waves': tutoring('Madina, Accra', 'Physics', 'SHS 3', 3),
 
   // Photography
-  'Graduation portrait session and digital album, KNUST': shoot('Graduation', 'At least 80 edited photos in an online gallery'),
-  'Product photography for 30 fashion accessories, white background': shoot('Product', 'Four or more photos of each of 30 items'),
-  'Two-day corporate conference photography in Accra': shoot('Corporate event', 'At least 300 edited photos'),
-  'Traditional Akan engagement ceremony photography, full day': shoot('Engagement ceremony', 'At least 200 edited photos and a photo story'),
-  'Restaurant interior and food photography for menu launch': shoot('Restaurant and food', '40 menu items and 15 interior photos'),
-  'Naming ceremony and family portrait photography, East Legon': shoot('Naming ceremony', 'At least 150 edited photos and 10 prints'),
-  'Outdoor brand photoshoot for fashion startup, 15 looks': shoot('Fashion', 'At least four edited photos of each look'),
-  'School annual awards ceremony photography': shoot('School event', 'At least 200 edited photos'),
-  'Real estate photography for 4-bedroom property listing': shoot('Real estate', 'Interior and exterior photos of the house'),
-  'Headshots and team profile photographs for corporate website': shoot('Headshots', '12 individual headshots and two group photos'),
-  'Birthday party photography and same-day highlight reel': shoot('Birthday party', '20 photos the same day, then at least 120'),
-  'Documentary photography for community project report': shoot('Documentary', 'At least 60 edited photos'),
+  'Graduation portrait session and digital album, KNUST': shoot('KNUST Area, Kumasi', 'Graduation', 'At least 80 edited photos in an online gallery'),
+  'Product photography for 30 fashion accessories, white background': shoot('Osu, Accra', 'Product', 'Four or more photos of each of 30 items'),
+  'Two-day corporate conference photography in Accra': shoot('Airport Residential, Accra', 'Corporate event', 'At least 300 edited photos'),
+  'Traditional Akan engagement ceremony photography, full day': shoot('Asokwa, Kumasi', 'Engagement ceremony', 'At least 200 edited photos and a photo story'),
+  'Restaurant interior and food photography for menu launch': shoot('Osu, Accra', 'Restaurant and food', '40 menu items and 15 interior photos'),
+  'Naming ceremony and family portrait photography, East Legon': shoot('East Legon, Accra', 'Naming ceremony', 'At least 150 edited photos and 10 prints'),
+  'Outdoor brand photoshoot for fashion startup, 15 looks': shoot('Accra', 'Fashion', 'At least four edited photos of each look'),
+  'School annual awards ceremony photography': shoot('Kumasi', 'School event', 'At least 200 edited photos'),
+  'Real estate photography for 4-bedroom property listing': shoot('North Ridge, Accra', 'Real estate', 'Interior and exterior photos of the house'),
+  'Headshots and team profile photographs for corporate website': shoot('Cantonments, Accra', 'Headshots', '12 individual headshots and two group photos'),
+  'Birthday party photography and same-day highlight reel': shoot('Labone, Accra', 'Birthday party', '20 photos the same day, then at least 120'),
+  'Documentary photography for community project report': shoot('Koforidua, Eastern Region', 'Documentary', 'At least 60 edited photos'),
+
+  // Cleaning
+  'Deep clean of 3-bedroom apartment before new tenants': cleaning('Labone, Accra', '3 bedrooms, 140 square metres', 'Once'),
+  'Weekly office cleaning for co-working space in Tesano': cleaning('Tesano, Accra', '180 square metres', 'Every Saturday', 'The client'),
+  'Post-renovation deep clean, five-bedroom house in Achimota': cleaning('Achimota, Accra', '5 bedrooms, 320 square metres', 'Once'),
+  'Carpet and upholstery steam cleaning, living room suite': cleaning('Dzorwulu, Accra', '60 square metres of carpet', 'Once'),
+  'Monthly common area cleaning for 24-unit estate in Spintex': cleaning('Spintex Road, Accra', '24 townhouses, shared areas', 'Every month'),
+  'Move-out deep clean for 4-bedroom house in Tema': cleaning('Tema Community 18', '4 bedrooms', 'Once'),
+  'Pre-event venue cleaning for corporate dinner, 200 guests': cleaning('Airport Residential, Accra', 'Function room for 200 guests', 'Once'),
+  'End-of-tenancy full clean for rental property in Madina': cleaning('Madina, Accra', '3 bedrooms', 'Once'),
+  'Spring clean and declutter for family home in Kumasi': cleaning('Asokwa, Kumasi', '4 bedrooms', 'Once'),
+  'Industrial kitchen deep clean for restaurant in Osu': cleaning('Osu, Accra', 'Restaurant kitchen', 'Every month'),
+  'Post-party full clean for family home in Dansoman': cleaning('Dansoman, Accra', 'Living room, kitchen, 2 bathrooms and compound', 'Once'),
+  'Specialist mould removal and bathroom sanitisation': cleaning('Labone, Accra', 'One bathroom', 'Once'),
 
   // Delivery
   'Full house removal from Tema to Adenta, one day': delivery('Full household furniture', 'Tema', 'Adenta'),
@@ -68,18 +83,18 @@ const DETAILS = {
   'Bulk building materials delivery from supplier to site': delivery('Building sand and stone', 'Bortianor', 'Kasoa'),
 
   // Design & Print
-  'Brand identity for new tailoring business, logo and cards': design('Brand identity package', '500 business cards', 'Flexible'),
-  'Church anniversary flyer, banner, and programme booklet': design('Flyer, banner and booklet', '1000 flyers', 'Before the event next month'),
-  'Restaurant menu redesign for relaunch, Osu eatery': design('Menu design', 'Print and digital files', 'Flexible'),
-  'School open day marketing materials, A4 flyer and banner': design('Flyer, banner and brochure', '500 flyers', '8 working days'),
-  'Product label design for five natural skincare products': design('Product labels', 'Five label designs', 'Flexible'),
-  '30 branded social media posts for product launch campaign': design('Social media posts', 'Digital only', '10 working days'),
-  'Corporate annual report design, 24 pages, Accra firm': design('Annual report', '500 copies', 'Flexible'),
-  'Wedding stationery set, invitations, order of service': design('Wedding stationery', 'Print-ready files', '4 weeks'),
-  'NGO fundraising campaign graphics, digital and print': design('Campaign graphics', '200 copies and digital files', 'Flexible'),
-  'Vehicle branding design for two company cars': design('Vehicle branding', 'Two vehicles', 'Flexible'),
-  'Canva presentation template for professional training company': design('Presentation template', 'Digital only', 'Flexible'),
-  'Event programme and ticket design for comedy show': design('Event programme and tickets', 'Print-ready files', '5 working days'),
+  'Brand identity for new tailoring business, logo and cards': design('Kumasi', 'Brand identity package', '500 business cards', 'Flexible'),
+  'Church anniversary flyer, banner, and programme booklet': design('Tema Community 18', 'Flyer, banner and booklet', '1000 flyers', 'Before the event next month'),
+  'Restaurant menu redesign for relaunch, Osu eatery': design('Osu, Accra', 'Menu design', 'Print and digital files', 'Flexible'),
+  'School open day marketing materials, A4 flyer and banner': design('East Legon, Accra', 'Flyer, banner and brochure', '500 flyers', '8 working days'),
+  'Product label design for five natural skincare products': design('Tamale, Northern Region', 'Product labels', 'Five label designs', 'Flexible'),
+  '30 branded social media posts for product launch campaign': design('Accra', 'Social media posts', 'Digital only', '10 working days'),
+  'Corporate annual report design, 24 pages, Accra firm': design('Accra', 'Annual report', '500 copies', 'Flexible'),
+  'Wedding stationery set, invitations, order of service': design('Accra', 'Wedding stationery', 'Print-ready files', '4 weeks'),
+  'NGO fundraising campaign graphics, digital and print': design('North Ridge, Accra', 'Campaign graphics', '200 copies and digital files', 'Flexible'),
+  'Vehicle branding design for two company cars': design('Accra', 'Vehicle branding', 'Two vehicles', 'Flexible'),
+  'Canva presentation template for professional training company': design('Accra', 'Presentation template', 'Digital only', 'Flexible'),
+  'Event programme and ticket design for comedy show': design('Accra', 'Event programme and tickets', 'Print-ready files', '5 working days'),
 
   // Catering
   'Full catering for 80-person engagement party in Cantonments': catering('Engagement party', 80, 'Cantonments, Accra'),

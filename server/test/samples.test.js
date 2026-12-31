@@ -5,11 +5,11 @@ import { sampleIntakeDetails } from '../src/sampleJobDetails.js';
 
 const FIELDS = {
   'Home Repairs': ['location', 'issue_type', 'access_window'],
-  Tutoring: ['subject', 'level', 'sessions_per_week'],
-  Photography: ['shoot_type', 'event_date', 'deliverables'],
-  Cleaning: [],
+  Tutoring: ['location', 'subject', 'level', 'sessions_per_week'],
+  Photography: ['location', 'shoot_type', 'event_date', 'deliverables'],
+  Cleaning: ['location', 'property_size', 'frequency', 'supplies_provided'],
   Delivery: ['pickup_location', 'dropoff_location', 'load_type'],
-  'Design & Print': ['asset_type', 'quantity', 'print_deadline'],
+  'Design & Print': ['location', 'asset_type', 'quantity', 'print_deadline'],
   Catering: ['guest_count', 'event_type', 'location'],
   'IT & Tech Support': ['service_type', 'location', 'timeline'],
 };

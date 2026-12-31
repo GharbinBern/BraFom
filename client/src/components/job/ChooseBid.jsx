@@ -85,7 +85,7 @@ export default function ChooseBid({ job, onChosen }) {
                 <tr className={open ? 'is-asking' : ''}>
                   <th scope="row" className="bid-who">
                     <Link to={`/providers/${idOf(provider)}`}>{provider.name || 'Provider'}</Link>
-                    {provider.total_jobs_completed > 0 && <small>{count(provider.total_jobs_completed, 'job')} done</small>}
+                    <small>{provider.total_jobs_completed > 0 ? `${count(provider.total_jobs_completed, 'job')} done` : 'New on BraFom'}</small>
                   </th>
                   <td className="bid-plan">
                     {bid.proposal?.category_detail || bid.note}

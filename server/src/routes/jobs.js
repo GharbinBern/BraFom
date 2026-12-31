@@ -80,6 +80,9 @@ const finalizeJobPayment = async (job, reason) => {
   }
 
   await job.save();
+
+  const bid = await Bid.findById(job.winning_bid_id).select('seller_id');
+  if (bid) await User.updateOne({ _id: bid.seller_id }, { $inc: { total_jobs_completed: 1 } });
 };
 
 const applyReviewTimeoutIfNeeded = async (job) => {
