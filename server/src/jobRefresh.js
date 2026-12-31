@@ -2,6 +2,7 @@ import Job from './models/Job.js';
 import Bid from './models/Bid.js';
 import User from './models/User.js';
 import { sampleIntakeDetails } from './sampleJobDetails.js';
+import { sampleBidProposal } from './sampleBids.js';
 
 const MIN_OPEN_JOBS = 15;
 
@@ -62,26 +63,6 @@ function randomInt(min, max) {
 
 function randomFrom(list) {
   return list[randomInt(0, list.length - 1)];
-}
-
-function sampleBidProposal(category) {
-  const detailByCategory = {
-    'Home Repairs': 'All materials and consumables included in bid price',
-    Tutoring: 'Weekly progress quizzes with tracked performance data',
-    Photography: 'Professional lighting setup and colour-corrected gallery delivery',
-    Cleaning: 'Detailed room-by-room completion checklist provided',
-    Delivery: 'Live delivery updates via WhatsApp and signed proof of delivery',
-    'Design & Print': 'Minimum three concept options plus two revision rounds included',
-    Catering: 'Full traditional Ghanaian menu with serving staff and cleanup included',
-    'IT & Tech Support': 'Full installation with documentation and handover training session',
-  };
-
-  return {
-    timeline_days: randomInt(1, 12),
-    supervision_plan: randomFrom(['Daily WhatsApp updates throughout the job', 'Milestone check-ins every two days', 'Before and after photos at each stage']),
-    milestone_plan: randomFrom(['Kickoff, draft, final handoff', 'Inspection, execution, quality check, handoff', 'Phase 1 draft, phase 2 revisions, final delivery']),
-    category_detail: detailByCategory[category] || 'Full delivery details provided on request',
-  };
 }
 
 function freshDeadline() {
@@ -187,7 +168,7 @@ async function createFreshJobs(needed, { ownerId, closed = false } = {}) {
         seller_id: seller._id,
         amount,
         note: `Experienced ${job.category.toLowerCase()} provider. My quote of GH₵ ${amount.toLocaleString()} covers all agreed deliverables as described.`,
-        proposal: sampleBidProposal(job.category),
+        proposal: sampleBidProposal(job.title),
         sealed: true,
         status: 'pending',
         createdAt: new Date(),

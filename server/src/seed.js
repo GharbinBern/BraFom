@@ -7,6 +7,7 @@ import Bid from './models/Bid.js';
 import Review from './models/Review.js';
 import ProviderProfile from './models/Provider.js';
 import { sampleIntakeDetails } from './sampleJobDetails.js';
+import { sampleBidProposal } from './sampleBids.js';
 
 dotenv.config();
 
@@ -871,26 +872,6 @@ function pickUnique(list, count) {
   return picked;
 }
 
-function sampleBidProposal(category) {
-  const detailByCategory = {
-    'Home Repairs': randomFrom(['All materials and consumables included in bid price', 'Site inspection and full parts sourcing included']),
-    Tutoring: randomFrom(['Weekly progress quizzes with tracked performance data', 'Personalised lesson plan with monthly mock assessment']),
-    Photography: randomFrom(['Professional lighting setup and colour-corrected gallery delivery', 'RAW capture with fully edited digital gallery and same-day previews']),
-    Cleaning: randomFrom(['Detailed room-by-room completion checklist provided', 'Eco-friendly certified products and full sanitisation workflow']),
-    Delivery: randomFrom(['Live delivery updates via WhatsApp and signed proof of delivery', 'Protective wrapping and route-optimised same-day completion']),
-    'Design & Print': randomFrom(['Minimum three concept options plus two revision rounds included', 'Brand-consistent layout with full CMYK print-ready file delivery']),
-    Catering: randomFrom(['Full traditional Ghanaian menu with serving staff and cleanup included', 'Freshly prepared food delivered with complete setup and clearing team']),
-    'IT & Tech Support': randomFrom(['Full installation with documentation and handover training session', 'Certified setup with 30-day free support period after completion']),
-  };
-
-  return {
-    timeline_days: randomInt(1, 12),
-    supervision_plan: randomFrom(['Daily WhatsApp updates throughout the job', 'Milestone check-ins every two days', 'Before and after photos at each stage']),
-    milestone_plan: randomFrom(['Kickoff, draft, final handoff', 'Inspection, execution, quality check, handoff', 'Phase 1 draft, phase 2 revisions, final delivery']),
-    category_detail: detailByCategory[category] || 'Full delivery details provided on request',
-  };
-}
-
 // Realistic rating distribution: mostly 4-5, occasional 3, rare 2
 function randomRatingInt() {
   const roll = Math.random();
@@ -1142,7 +1123,7 @@ async function createBidsAndFinalizeJobs(jobs, sellers, sellerCategoryMap) {
         seller_id: seller._id,
         amount,
         note: `Experienced ${job.category.toLowerCase()} provider. My quote of GH\u00a2 ${amount.toLocaleString()} covers all agreed deliverables as described.`,
-        proposal: sampleBidProposal(job.category),
+        proposal: sampleBidProposal(job.title),
         sealed: true,
         status: 'pending',
         createdAt: new Date(),
